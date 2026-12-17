@@ -1,10 +1,27 @@
 # NetPulse 5G
 
-A full-stack dashboard for watching the health of a 5G network.
+A full-stack dashboard for watching the health of a 5G network. It is being built in public, step by step.
 
 ## Why
 
 A 5G core is made of several network functions, each producing its own counters and logs. Finding out whether the network is healthy means checking them one by one. NetPulse 5G brings them into one web dashboard.
+
+## Progress
+
+| Date | Done |
+|---|---|
+| 2026-12-16 | Project started: sign-in API with JWT and README |
+| 2026-12-17 | Step 1: network simulator, APIs, guest, user and admin roles, automatic demo faults, CSV download, MongoDB accounts, tests |
+
+## Roadmap
+
+| Step | Goal | State |
+|---|---|---|
+| 1 | Backend with simulated data | Done |
+| 2 | Angular app: sign-up, login, "View demo" and Overview screen | Next |
+| 3 | KPIs, Alarms and Inventory screens, mobile layout | Planned |
+| 4 | Docker Compose, more tests, setup guide | Planned |
+| 5 | Real data from Open5GS through Prometheus and node_exporter | Planned |
 
 ## What works now
 
@@ -14,8 +31,6 @@ The backend with simulated data. Everything it returns is **demo data**.
 - Three faults (server overheat, radio down, high load) that change KPIs, hardware and alarms together
 - Automatic faults that clear themselves
 - Three roles: guest (view), user (view, save preferences, CSV download), admin (faults, acknowledge, server actions)
-
-Next: the Angular UI, then Docker Compose, then real data from Open5GS through Prometheus and node_exporter.
 
 History and alarms are kept in memory and reset on restart. Accounts and preferences are kept in MongoDB.
 
