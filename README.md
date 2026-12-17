@@ -6,39 +6,44 @@ A full-stack dashboard for watching the health of a 5G network.
 
 A 5G core is made of several network functions, each producing its own counters and logs. Finding out whether the network is healthy means checking them one by one. NetPulse 5G brings them into one web dashboard.
 
-## How it helps
+## What works now
 
-- Planned: one place for KPIs, faults and hardware inventory
-- Sign-in with admin and viewer roles
-- Planned demo mode, so it can be tried without a 5G core
+The backend with simulated data. Everything it returns is **demo data**.
 
-## Status
+- 5 sites, 6 servers, 5 radio units and 13 KPIs, updated every 5 seconds, with 6 hours of history
+- Three faults (server overheat, radio down, high load) that change KPIs, hardware and alarms together
+- Automatic faults that clear themselves
+- Three roles: guest (view), user (view, save preferences, CSV download), admin (faults, acknowledge, server actions)
 
-Early development.
+Next: the Angular UI, then Docker Compose, then real data from Open5GS through Prometheus and node_exporter.
 
-| Part | State |
-|---|---|
-| Angular UI | New design planned |
-| Sign-in API (JWT) | Working |
-| KPI, fault and inventory APIs | Not built yet |
-| Demo data | Planned |
-| Open5GS integration (Prometheus metrics, subscribers) | Planned |
-| Docker Compose | Planned |
-
-## Tech stack
-
-Node.js 20, Express, TypeScript. Angular frontend planned.
+History and alarms are kept in memory and reset on restart. Accounts and preferences are kept in MongoDB.
 
 ## Run it
 
-Backend:
+Needs Node.js 20 and Docker.
 
 ```bash
+docker run -d --name netpulse-mongo -p 127.0.0.1:27017:27017 -v netpulse-data:/data/db mongo:latest
 cd backend
-cp .env.example .env   # fill in JWT_SECRET and the two passwords
 npm ci
+npm run setup   # you choose the admin password
 npm run dev
 ```
 
-Tests: `cd backend && npm test`
+Tests: `npm test`
 
+## API
+
+All paths start with `/api`. Send `Authorization: Bearer <token>` except to sign in.
+
+| Path | Who |
+|---|---|
+| `POST /auth/guest`, `/auth/signup`, `/auth/login` | anyone |
+| `GET /overview`, `/kpis/catalog`, `/kpis/history?site=all&minutes=60`, `/alarms?state=history`, `/hardware`, `/stream` | guest, user, admin |
+| `GET`, `PUT /me/preferences`, `GET /export/kpis.csv`, `/export/alarms.csv` | user, admin |
+| `POST /faults`, `DELETE /faults/:id`, `POST /alarms/:id/acknowledge`, `POST /hardware/servers/:id/actions` | admin |
+
+## Tech stack
+
+Node.js 20, Express, TypeScript, MongoDB.
