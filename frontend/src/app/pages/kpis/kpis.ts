@@ -1,0 +1,119 @@
+import { DecimalPipe } from '@angular/common';
+import { Component, Injector, DestroyRef, OnInit, computed, effect, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { Router, RouterLink } from '@angular/router';
+import { catchError, combineLatest, of, switchMap, tap, timer } from 'rxjs';
+import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
+import { DataService } from '../../core/data.service';
+import { kpiStatus, kpiText } from '../../core/kpi';
+import { HistoryPoint, KpiInfo } from '../../core/models';
+import { Count } from '../../ui/count';
+import { LineChart } from '../../ui/line-chart';
+import { Sparkline } from '../../ui/sparkline';
+import { StatusLabel } from '../../ui/status-label';
+
+const SITES = [['all', 'All sites'], ['site-1', 'Demo North'], ['site-2', 'Demo East'], ['site-3', 'Demo Central'], ['site-4', 'Demo South'], ['site-5', 'Demo West']];
+const RANGES = [[15, '15 min'], [60, '1 hour'], [360, '6 hours']] as const;
+
+@Component({
+  selector: 'app-kpis',
+  imports: [DecimalPipe, RouterLink, Count, LineChart, Sparkline, StatusLabel],
+  styleUrl: './kpis.css',
+  templateUrl: './kpis.html'
+})
+export class Kpis implements OnInit {
+  private readonly api = inject(ApiService);
+  private readonly data = inject(DataService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  protected readonly auth = inject(AuthService);
+
+  /** Picked with ?kpi= so Overview tiles can link straight to one KPI. */
+  readonly kpi = input<string | undefined>();
+
+  protected readonly sites = SITES;
+  protected readonly ranges = RANGES;
+  protected readonly site = signal('all');
+  protected readonly minutes = signal<number>(60);
+  protected readonly group = signal('All');
+  protected readonly catalog = signal<KpiInfo[]>([]);
+  protected readonly points = signal<HistoryPoint[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
+  protected readonly downloading = signal(false);
+  protected readonly downloadError = signal('');
+
+  protected readonly groups = computed(() => ['All', ...new Set(this.catalog().map(k => k.group))]);
+  protected readonly selectedId = computed(() => this.kpi() ?? this.catalog()[0]?.id ?? '');
+  protected readonly cards = computed(() => this.catalog().filter(k => this.group() === 'All' || k.group === this.group()).map(info => this.build(info)));
+  protected readonly spotlight = computed(() => {
+    const info = this.catalog().find(k => k.id === this.selectedId());
+    return info ? this.build(info) : null;
+  });
+
+  constructor() {
+    // Group chips follow the KPI that was picked, so a link from Overview never lands on a hidden card.
+    effect(() => {
+      const info = this.catalog().find(k => k.id === this.selectedId());
+      if (info && this.group() !== 'All' && info.group !== this.group()) this.group.set(info.group);
+    });
+  }
+
+  ngOnInit(): void {
+    this.api.catalog().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: c => this.catalog.set(c), error: () => this.failed.set(true) });
+    combineLatest([toObservable(this.site, { injector: this.injector }), toObservable(this.minutes, { injector: this.injector })])
+      .pipe(
+        tap(() => this.loading.set(true)),
+        // Numbers refresh with the live feed, every 5 seconds.
+        switchMap(([site, minutes]) => timer(0, 5000).pipe(switchMap(() => this.api.history(site, minutes).pipe(catchError(() => of(null)))))),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(points => {
+        this.loading.set(false);
+        if (points) { this.points.set(points); this.failed.set(false); } else if (!this.points().length) this.failed.set(true);
+      });
+  }
+
+  private build(info: KpiInfo) {
+    const series = this.points().map(p => ({ time: p.time, value: p.values[info.id] ?? null }));
+    const values = series.map(s => s.value).filter((v): v is number => v !== null);
+    const now = values.at(-1) ?? null;
+    const first = values[0] ?? null;
+    const change = now !== null && first ? ((now - first) / Math.abs(first)) * 100 : null;
+    return {
+      info, series, values, now,
+      text: kpiText(info, now),
+      digits: info.unit === '%' ? 2 : info.unit === 'ms' ? 1 : 0,
+      status: kpiStatus(info, now),
+      change,
+      min: values.length ? Math.min(...values) : null,
+      max: values.length ? Math.max(...values) : null,
+      avg: values.length ? values.reduce((a, b) => a + b, 0) / values.length : null
+    };
+  }
+
+  protected pick(id: string): void {
+    void this.router.navigate([], { queryParams: { kpi: id }, queryParamsHandling: 'merge', replaceUrl: true });
+    document.getElementById('spotlight')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }
+
+  protected limitText(info: KpiInfo): string {
+    if (info.bad === null || (info.warning === null && info.critical === null)) return 'No fixed limits. This is a volume, so it is shown for context.';
+    const word = info.bad === 'low' ? 'below' : 'above';
+    return `Warning ${word} ${info.warning}${info.unit === '%' ? '%' : ' ' + info.unit}, critical ${word} ${info.critical}${info.unit === '%' ? '%' : ' ' + info.unit}.`;
+  }
+
+  protected async download(): Promise<void> {
+    this.downloading.set(true);
+    this.downloadError.set('');
+    try {
+      await this.data.download(`/api/export/kpis.csv?site=${this.site()}&minutes=${this.minutes()}`);
+    } catch {
+      this.downloadError.set('The download did not work. Please try again.');
+    } finally {
+      this.downloading.set(false);
+    }
+  }
+}

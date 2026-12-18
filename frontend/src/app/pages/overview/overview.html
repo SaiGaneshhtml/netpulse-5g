@@ -1,17 +1,27 @@
 @if (data(); as d) {
-  <header class="head">
-    <div>
+<div class="page-enter">
+  <header class="hero" [class]="overall()">
+    <svg class="radar" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="30" /><circle cx="100" cy="100" r="60" /><circle cx="100" cy="100" r="90" />
+      <circle cx="100" cy="100" r="6" class="core" /><circle cx="100" cy="100" r="6" class="ping" /><circle cx="100" cy="100" r="6" class="ping late" />
+    </svg>
+    <div class="hero-text">
+      <p class="hero-meta"><span class="chip">{{ d.label }} data</span><span class="small">Updated {{ d.time | date: 'mediumTime' }}. Refreshes every 5 seconds.</span></p>
       <h1>{{ headline() }}</h1>
-      <p class="muted small">Updated {{ d.time | date: 'mediumTime' }}. Refreshes every 5 seconds.</p>
     </div>
-    <span class="chip">{{ d.label }} data</span>
+    <dl class="hero-stats">
+      <div><dt>Healthy sites</dt><dd><app-count [value]="healthySites()" /> of {{ sites().length }}</dd></div>
+      <div><dt>Active alarms</dt><dd><app-count [value]="d.alarms.length" /></dd></div>
+      <div><dt>Devices online</dt><dd><app-count [value]="d.kpis['active_ues'] ?? null" /></dd></div>
+      <div><dt>Downlink</dt><dd><app-count [value]="d.kpis['dl_throughput'] ?? null" /> <span class="small">Mbps</span></dd></div>
+    </dl>
   </header>
 
   <section aria-labelledby="sites-title" class="block">
     <h2 id="sites-title" class="sr-only">Sites</h2>
     <ul class="sites card">
       @for (site of sites(); track site.id) {
-        <li>
+        <li class="enter" [style.--i]="$index">
           <a [routerLink]="['/inventory']" [queryParams]="{ site: site.id }" class="site">
             <span class="site-name">{{ site.name }}</span>
             <app-status [status]="site.status" />
@@ -27,14 +37,14 @@
       <h2 id="kpi-title">Key KPIs, last hour</h2>
       @if (tiles().length) {
         <ul class="tiles">
-          @for (tile of tiles(); track tile.info.id) {
-            <li class="card">
+          @for (tile of tiles(); track tile.info.id; let i = $index) {
+            <li class="card lift enter" [style.--i]="i">
               <a [routerLink]="['/kpis']" [queryParams]="{ kpi: tile.info.id }" class="tile" [title]="tile.info.explanation">
                 <span class="tile-top">
                   <span>{{ tile.info.name }}</span>
                   @if (tile.status) { <app-status [status]="tile.status" /> }
                 </span>
-                <span class="value">{{ tile.text }} <span class="unit muted">{{ tile.info.unit }}</span></span>
+                <span class="value"><app-count [value]="tile.value" [digits]="tile.digits" /> <span class="unit muted">{{ tile.info.unit }}</span></span>
                 <app-sparkline [values]="tile.trend" [label]="tile.info.name + ' trend over the last hour'" />
               </a>
             </li>
@@ -57,7 +67,7 @@
       </div>
       <ul class="alarms card">
         @for (alarm of alarms(); track alarm.id) {
-          <li>
+          <li class="enter">
             <a routerLink="/alarms" [queryParams]="{ alarm: alarm.id }" class="alarm">
               <span class="alarm-title">{{ alarm.problem }}</span>
               <span class="muted small">{{ alarm.site }} at {{ alarm.raisedAt | date: 'shortTime' }}</span>
@@ -71,6 +81,7 @@
       </ul>
     </section>
   </div>
+</div>
 } @else if (live.state() === 'offline') {
   <section class="card problem">
     <h1>Can't load the network status</h1>

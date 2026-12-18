@@ -1,0 +1,86 @@
+<div class="page-enter">
+<header class="page-head">
+  <div>
+    <h1>Inventory</h1>
+    <p class="muted small">Sites, servers and radios. Pick a site on the map to focus on it.</p>
+  </div>
+  <span class="chip">Demo data</span>
+</header>
+
+@if (hardware(); as h) {
+  <ul class="summary">
+    <li class="card enter" style="--i: 0"><span class="n"><app-count [value]="h.sites.length" /></span><span>Sites</span></li>
+    <li class="card enter" style="--i: 1"><span class="n"><app-count [value]="totals().servers" /></span><span>Servers</span></li>
+    <li class="card enter" style="--i: 2"><span class="n"><app-count [value]="totals().radios" /></span><span>Radios</span></li>
+    <li class="card enter" [class.hot]="totals().attention" style="--i: 3"><span class="n"><app-count [value]="totals().attention" /></span><span>Need attention</span></li>
+  </ul>
+
+  <section class="card mapcard" aria-labelledby="map-title">
+    <div class="map-head">
+      <h2 id="map-title">Site map</h2>
+      @if (site()) { <button type="button" class="btn btn-secondary" (click)="pick(null)">Show all sites</button> }
+    </div>
+    <svg viewBox="0 0 640 260" class="map" role="group" aria-label="Map of the 5 demo sites">
+      @if (map().hub; as hub) {
+        @for (n of map().nodes; track n.id) {
+          @if (n.id !== hub.id) { <line [attr.x1]="hub.x" [attr.y1]="hub.y" [attr.x2]="n.x" [attr.y2]="n.y" class="link" /> }
+        }
+      }
+      @for (n of map().nodes; track n.id) {
+        <g class="node" [class]="n.status" [class.on]="n.id === site()" tabindex="0" role="button" [attr.aria-label]="n.name + ', ' + n.status + '. ' + n.servers + ' servers, ' + n.radios + ' radios'" [attr.aria-pressed]="n.id === site()"
+          (click)="pick(n.id)" (keydown.enter)="pick(n.id)" (keydown.space)="pick(n.id); $event.preventDefault()">
+          @if (n.status !== 'healthy') { <circle [attr.cx]="n.x" [attr.cy]="n.y" r="12" class="ring" /> }
+          <circle [attr.cx]="n.x" [attr.cy]="n.y" r="12" class="core" />
+          <text [attr.x]="n.x" [attr.y]="n.y + 4" text-anchor="middle" class="mark">{{ n.status === 'healthy' ? '✓' : n.status === 'warning' ? '!' : '×' }}</text>
+          <text [attr.x]="n.x" [attr.y]="n.y + 30" text-anchor="middle" class="label">{{ n.name }}</text>
+        </g>
+      }
+    </svg>
+  </section>
+
+  @if (error()) { <p class="notice notice-error" role="alert">{{ error() }}</p> }
+
+  @for (g of groups(); track g.site.id; let i = $index) {
+    <section class="group enter" [style.--i]="i" [attr.aria-labelledby]="'g-' + g.site.id">
+      <h2 [id]="'g-' + g.site.id">{{ g.site.name }}</h2>
+      <ul class="devices">
+        @for (s of g.servers; track s.id) {
+          <li class="card lift device" [class]="s.status">
+            <div class="dev-top"><strong>{{ s.name }}</strong><app-status [status]="s.status" /></div>
+            <p class="muted small">{{ stateText(s.state) }}. Seen {{ s.lastSeen | date: 'mediumTime' }}.</p>
+            <div class="meters">
+              <div class="meter"><span>CPU <b>{{ s.cpu | number: '1.0-0' }}%</b></span><span class="bar" [class]="level(s.cpu)"><i [style.transform]="'scaleX(' + s.cpu / 100 + ')'"></i></span></div>
+              <div class="meter"><span>Memory <b>{{ s.memory | number: '1.0-0' }}%</b></span><span class="bar" [class]="level(s.memory)"><i [style.transform]="'scaleX(' + s.memory / 100 + ')'"></i></span></div>
+              <div class="meter"><span>Temperature <b>{{ s.temperature | number: '1.0-0' }} °C</b></span><span class="bar" [class]="tempStatus(s.temperature)"><i [style.transform]="'scaleX(' + (s.temperature / 100) + ')'"></i></span></div>
+            </div>
+            @if (auth.role() === 'admin') {
+              <div class="actions">
+                @if (s.state === 'maintenance') {
+                  <button type="button" class="btn btn-secondary" (click)="act(s, 'resume')" [disabled]="busyId() === s.id">Resume</button>
+                } @else {
+                  <button type="button" class="btn btn-secondary" (click)="act(s, 'maintenance')" [disabled]="busyId() === s.id">Maintenance</button>
+                  <button type="button" class="btn btn-secondary" (click)="act(s, 'reboot')" [disabled]="busyId() === s.id">Reboot</button>
+                }
+              </div>
+            }
+          </li>
+        }
+        @for (r of g.radios; track r.id) {
+          <li class="card lift device" [class]="r.status">
+            <div class="dev-top"><strong>{{ r.name }}</strong><app-status [status]="r.status" /></div>
+            <p class="muted small">Radio unit. {{ radioStatus(r) }}. Seen {{ r.lastSeen | date: 'mediumTime' }}.</p>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  @if (auth.role() !== 'admin') {
+    <p class="muted small hint">Server actions (reboot, maintenance) are for admins.</p>
+  }
+} @else if (failed()) {
+  <section class="card empty-state"><h2>Can't load the inventory</h2><p>The server isn't answering. We'll keep trying.</p></section>
+} @else {
+  <div class="card skeleton" aria-hidden="true"></div>
+  <p class="sr-only" role="status">Loading the inventory</p>
+}
+</div>

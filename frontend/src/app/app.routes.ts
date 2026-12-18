@@ -11,9 +11,9 @@ export const routes: Routes = [
     loadComponent: () => import('./shell/shell').then(m => m.Shell),
     children: [
       { path: 'overview', title: 'Overview | NetPulse 5G', loadComponent: () => import('./pages/overview/overview').then(m => m.Overview) },
-      ...[['kpis', 'KPIs'], ['alarms', 'Alarms'], ['inventory', 'Inventory']].map(([path, title]) => ({
-        path, title: `${title} | NetPulse 5G`, data: { title }, loadComponent: () => import('./pages/coming-soon').then(m => m.ComingSoon)
-      }))
+      { path: 'kpis', title: 'KPIs | NetPulse 5G', loadComponent: () => import('./pages/kpis/kpis').then(m => m.Kpis) },
+      { path: 'alarms', title: 'Alarms | NetPulse 5G', loadComponent: () => import('./pages/alarms/alarms').then(m => m.Alarms) },
+      { path: 'inventory', title: 'Inventory | NetPulse 5G', loadComponent: () => import('./pages/inventory/inventory').then(m => m.Inventory) }
     ]
   },
   { path: '**', redirectTo: '' }

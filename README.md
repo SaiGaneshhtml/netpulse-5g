@@ -13,6 +13,7 @@ A 5G core is made of several network functions, each producing its own counters 
 | 2026-12-16 | Project started: sign-in API with JWT and README |
 | 2026-12-17 | Step 1: network simulator, APIs, guest, user and admin roles, automatic demo faults, CSV download, MongoDB accounts, tests |
 | 2026-12-18 | Step 2: Angular app with landing page, sign-up, login, guest demo, route guards, live Overview, app shell, mobile layout, 65 tests |
+| 2026-12-18 | Step 3: KPIs (spotlight, 15 min / 1 h / 6 h, limits), Alarms (active and history, acknowledge, demo fault simulator for admins), Inventory (site map, server meters), animated charts and counters, new look, 75 tests |
 
 ## Roadmap
 
@@ -20,8 +21,8 @@ A 5G core is made of several network functions, each producing its own counters 
 |---|---|---|
 | 1 | Backend with simulated data | Done |
 | 2 | Angular app: sign-up, login, "View demo" and Overview screen | Done |
-| 3 | KPIs, Alarms and Inventory screens | Next |
-| 4 | Docker Compose, more tests, setup guide | Planned |
+| 3 | KPIs, Alarms and Inventory screens | Done |
+| 4 | Docker Compose, more tests, setup guide | Next |
 | 5 | Real data from Open5GS through Prometheus and node_exporter | Planned |
 
 ## What works now
@@ -30,7 +31,9 @@ The backend and the first part of the Angular app. Everything shown is **demo da
 
 - Landing page, sign-up and login with clear errors, guest "View demo", sign out
 - Overview: 5 site statuses, key KPIs with small trends, latest alarms, live updates
-- KPIs, Alarms and Inventory are "coming soon" pages until step 3
+- KPIs: pick a KPI for a big chart with limits, switch site and time range, download CSV (signed in)
+- Alarms: active and history, admins acknowledge and start demo faults
+- Inventory: site map, server CPU, memory and temperature, admin reboot and maintenance
 
 Backend:
 

@@ -7,6 +7,7 @@ import { ApiService } from '../../core/api.service';
 import { kpiStatus, kpiText } from '../../core/kpi';
 import { LiveService } from '../../core/live.service';
 import { HistoryPoint, KpiInfo, Status } from '../../core/models';
+import { Count } from '../../ui/count';
 import { Sparkline } from '../../ui/sparkline';
 import { StatusLabel } from '../../ui/status-label';
 
@@ -14,7 +15,7 @@ export const KEY_KPIS = ['registration_success', 'pdu_success', 'dl_throughput',
 
 @Component({
   selector: 'app-overview',
-  imports: [DatePipe, RouterLink, Sparkline, StatusLabel],
+  imports: [DatePipe, RouterLink, Count, Sparkline, StatusLabel],
   styleUrl: './overview.css',
   templateUrl: './overview.html'
 })
@@ -44,6 +45,8 @@ export class Overview implements OnInit {
     return `All ${sites.length} sites are healthy`;
   });
 
+  protected readonly healthySites = computed(() => this.sites().filter(s => s.status === 'healthy').length);
+
   protected readonly overall = computed<Status>(() => {
     const sites = this.sites();
     return sites.some(s => s.status === 'critical') ? 'critical' : sites.some(s => s.status === 'warning') ? 'warning' : 'healthy';
@@ -57,7 +60,7 @@ export class Overview implements OnInit {
       if (!info) return [];
       const value = data.kpis[id] ?? null;
       const trend = this.history().map(p => p.values[id]).filter((v): v is number => v !== null && v !== undefined);
-      return [{ info, text: kpiText(info, value), status: kpiStatus(info, value), trend }];
+      return [{ info, value, digits: info.unit === '%' ? 2 : info.unit === 'ms' ? 1 : 0, text: kpiText(info, value), status: kpiStatus(info, value), trend }];
     });
   });
 

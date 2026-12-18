@@ -53,3 +53,24 @@ export interface HistoryPoint {
   time: string;
   values: Record<string, number | null>;
 }
+
+export interface Server {
+  id: string;
+  siteId: string;
+  name: string;
+  state: 'running' | 'maintenance' | 'rebooting';
+  cpu: number;
+  memory: number;
+  temperature: number;
+  status: Status;
+  lastSeen: string;
+}
+
+export interface Radio {
+  id: string;
+  siteId: string;
+  name: string;
+  online: boolean;
+  status: Status;
+  lastSeen: string;
+}

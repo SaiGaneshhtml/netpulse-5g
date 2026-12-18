@@ -1,0 +1,68 @@
+<div class="page-enter">
+<header class="page-head">
+  <div>
+    <h1>Alarms</h1>
+    <p class="muted small">Problems the network raised. They clear by themselves when the fault ends.</p>
+  </div>
+  <div class="toolbar">
+    <span class="chip">Demo data</span>
+    @if (auth.isGuest()) {
+      <a routerLink="/signup" class="btn btn-secondary">Sign up to download</a>
+    } @else {
+      <button type="button" class="btn btn-secondary" (click)="download()" [disabled]="downloading()">{{ downloading() ? 'Preparing' : 'Download CSV' }}</button>
+    }
+  </div>
+</header>
+
+<ul class="summary">
+  <li class="card enter crit" style="--i: 0"><span class="n"><app-count [value]="counts().critical" /></span><span>Critical</span></li>
+  <li class="card enter maj" style="--i: 1"><span class="n"><app-count [value]="counts().major" /></span><span>Major</span></li>
+  <li class="card enter ack" style="--i: 2"><span class="n"><app-count [value]="counts().acknowledged" /></span><span>Acknowledged</span></li>
+</ul>
+
+@if (auth.role() === 'admin') {
+  <app-fault-panel (changed)="reload()" />
+}
+
+<div class="toolbar controls">
+  <div class="segmented" role="group" aria-label="Alarm list">
+    <button type="button" [attr.aria-pressed]="tab() === 'active'" (click)="setTab('active')">Active</button>
+    <button type="button" [attr.aria-pressed]="tab() === 'history'" (click)="setTab('history')">History</button>
+  </div>
+  <div class="segmented" role="group" aria-label="Severity">
+    <button type="button" [attr.aria-pressed]="severity() === 'all'" (click)="severity.set('all')">All</button>
+    <button type="button" [attr.aria-pressed]="severity() === 'critical'" (click)="severity.set('critical')">Critical</button>
+    <button type="button" [attr.aria-pressed]="severity() === 'major'" (click)="severity.set('major')">Major</button>
+  </div>
+</div>
+@if (error()) { <p class="notice notice-error" role="alert">{{ error() }}</p> }
+
+@if (loading()) {
+  <ul class="list" aria-hidden="true"><li class="card skeleton"></li><li class="card skeleton"></li><li class="card skeleton"></li></ul>
+  <p class="sr-only" role="status">Loading alarms</p>
+} @else if (failed() && !alarms().length) {
+  <section class="card empty-state"><h2>Can't load alarms</h2><p>The server isn't answering. We'll keep trying.</p></section>
+} @else {
+  <ul class="list">
+    @for (a of rows(); track a.id; let i = $index) {
+      <li class="card alarm enter" [class.target]="a.id === alarm()" [class.crit]="a.severity === 'critical'" [style.--i]="i">
+        <div class="main">
+          <div class="line"><strong>{{ a.problem }}</strong><app-status [status]="a.status" /><span class="chip">{{ a.severity === 'critical' ? 'Critical' : 'Major' }}</span></div>
+          <p class="muted small">{{ a.target }} at {{ a.site }}. Raised {{ a.raisedAt | date: 'medium' }}.
+            @if (a.clearedAt) { Cleared after {{ a.duration }}. } @else { Open for {{ a.duration }}. }
+            @if (a.acknowledgedBy) { Acknowledged by {{ a.acknowledgedBy }}. }</p>
+        </div>
+        @if (auth.role() === 'admin' && !a.clearedAt && !a.acknowledgedBy) {
+          <button type="button" class="btn btn-secondary" (click)="acknowledge(a)" [disabled]="busyId() === a.id">{{ busyId() === a.id ? 'Saving' : 'Acknowledge' }}</button>
+        }
+      </li>
+    } @empty {
+      <li class="card empty-state">
+        <svg viewBox="0 0 16 16" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M5 8.4l2 2L11 6" /></svg>
+        <strong>{{ tab() === 'active' ? 'No active alarms. The network is calm.' : 'Nothing in history yet.' }}</strong>
+        <span>{{ tab() === 'active' ? 'New alarms appear here within seconds of a fault.' : 'Cleared alarms are listed here.' }}</span>
+      </li>
+    }
+  </ul>
+}
+</div>

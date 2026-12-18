@@ -1,18 +1,19 @@
-.top { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+.top { background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3.5rem; flex-wrap: wrap; padding-block: 0.25rem; }
 .who { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .name { font-weight: 600; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .conn { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.875rem; color: var(--ink-2); margin-right: 0.25rem; }
-.dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ink-2); }
+.dot { position: relative; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ink-2); }
+.conn.live .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--ok); animation: pulse-ring 1.8s ease-out infinite; }
 .conn.live .dot { background: var(--ok); }
 .conn.offline .dot { background: var(--warn); }
 
-.nav { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
-.nav a { padding: 0.625rem 0.75rem; color: var(--ink-2); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; white-space: nowrap; }
-.nav a:hover { color: var(--ink); }
-.nav a.current { color: var(--ink); border-bottom-color: var(--accent); }
+.nav { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; padding-block: 0.375rem; }
+.nav a { padding: 0.5rem 1rem; min-height: 2.5rem; display: inline-flex; align-items: center; color: var(--ink-2); text-decoration: none; font-weight: 600; border-radius: 999px; white-space: nowrap; transition: background-color 180ms ease-out, color 180ms ease-out, box-shadow 180ms; }
+.nav a:hover { color: var(--ink); background: var(--surface-2); }
+.nav a.current { color: #fff; background: var(--grad); box-shadow: 0 4px 14px rgb(43 69 212 / 0.3); }
 
-.banner { background: var(--accent-soft); border-bottom: 1px solid var(--line); }
+.banner { animation: fade 500ms ease-out both; background: var(--accent-soft); border-bottom: 1px solid var(--line); }
 .banner-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; padding-block: 0.625rem; }
 .banner-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .banner .btn { min-height: 2.5rem; }

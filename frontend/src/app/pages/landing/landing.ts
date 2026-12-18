@@ -13,37 +13,66 @@ import { Brand } from '../../ui/brand';
     </header>
 
     <main class="page hero">
-      <h1>Watch a 5G network's health, live</h1>
-      <p class="lead muted">KPIs, alarms and hardware for a 5G network in one place. This version runs on simulated demo data.</p>
+      <div class="copy">
+        <p class="pill enter" style="--i: 0"><span class="live" aria-hidden="true"></span> Demo data, updated every 5 seconds</p>
+        <h1 class="enter" style="--i: 1">Watch a 5G network's <span class="grad-text">health, live</span></h1>
+        <p class="lead muted enter" style="--i: 2">KPIs, alarms and hardware for a 5G network in one place. This version runs on simulated demo data.</p>
 
-      <div class="actions">
-        <button type="button" class="btn btn-primary" (click)="viewDemo()" [disabled]="loading()">
-          {{ loading() ? 'Opening demo' : 'View demo' }}
-        </button>
-        <a routerLink="/signup" class="btn btn-secondary">Create account</a>
+        <div class="actions enter" style="--i: 3">
+          <button type="button" class="btn btn-primary" (click)="viewDemo()" [disabled]="loading()">
+            {{ loading() ? 'Opening demo' : 'View demo' }}
+          </button>
+          <a routerLink="/signup" class="btn btn-secondary">Create account</a>
+        </div>
+        @if (error()) { <p class="notice notice-error" role="alert">{{ error() }}</p> }
       </div>
-      @if (error()) { <p class="notice notice-error" role="alert">{{ error() }}</p> }
+
+      <div class="preview enter" style="--i: 2" aria-hidden="true">
+        <div class="card pv main">
+          <span class="small muted">Registration success</span>
+          <strong class="num">99.12%</strong>
+          <svg viewBox="0 0 100 30" preserveAspectRatio="none"><path class="a" d="M0 20 L12 16 L24 19 L36 11 L48 14 L60 8 L72 12 L84 6 L100 9 L100 30 L0 30Z" /><path class="l" d="M0 20 L12 16 L24 19 L36 11 L48 14 L60 8 L72 12 L84 6 L100 9" /></svg>
+        </div>
+        <div class="card pv float one"><span class="small muted">Sites</span><strong>5 of 5 healthy</strong></div>
+        <div class="card pv float two"><span class="small muted">Downlink</span><strong>624 Mbps</strong></div>
+      </div>
 
       <ul class="facts">
-        <li><h2>Live</h2><p class="muted">Numbers refresh every 5 seconds.</p></li>
-        <li><h2>Faults to watch</h2><p class="muted">Overheating, a radio going down and heavy load raise alarms, then clear.</p></li>
-        <li><h2>Built in public</h2><p class="muted"><a href="https://github.com/SaiGaneshhtml/netpulse-5g">Follow the project on GitHub.</a></p></li>
+        <li class="card lift"><h2>Live</h2><p class="muted">Numbers refresh every 5 seconds.</p></li>
+        <li class="card lift"><h2>Faults to watch</h2><p class="muted">Overheating, a radio going down and heavy load raise alarms, then clear.</p></li>
+        <li class="card lift"><h2>Built in public</h2><p class="muted"><a href="https://github.com/SaiGaneshhtml/netpulse-5g">Follow the project on GitHub.</a></p></li>
       </ul>
     </main>
   `,
   styles: `
     .bar { display: flex; align-items: center; justify-content: space-between; min-height: 4rem; }
-    .hero { display: grid; gap: 1.25rem; padding-block: 3rem 4rem; }
-    .hero > * { max-width: 44rem; }
-    .facts li { display: grid; gap: 0.25rem; }
-    .lead { font-size: 1.125rem; max-width: 36rem; }
+    .hero { display: grid; gap: 2rem; padding-block: 2rem 4rem; align-items: center; }
+    .copy { display: grid; gap: 1.25rem; align-content: start; }
+    .copy > * { max-width: 40rem; }
+    .pill { display: inline-flex; align-items: center; gap: 0.5rem; width: fit-content; padding: 0.25rem 0.875rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
+    .live { position: relative; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ok); }
+    .live::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--ok); animation: pulse-ring 1.8s ease-out infinite; }
+    .lead { font-size: 1.125rem; max-width: 34rem; }
     .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    .facts { display: grid; gap: 1.25rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
-    h1 { font-size: 2.25rem; }
-    @media (min-width: 48rem) {
-      .hero { padding-block: 5rem 6rem; }
-      h1 { font-size: 3rem; }
-      .facts { grid-template-columns: repeat(3, 1fr); }
+    h1 { font-size: 2.5rem; letter-spacing: -0.02em; }
+    .preview { position: relative; min-height: 15rem; }
+    .pv { padding: 1rem; display: grid; gap: 0.25rem; }
+    .main { max-width: 22rem; margin-inline: auto; }
+    .num { font-size: 2.25rem; line-height: 1.1; }
+    .main svg { width: 100%; height: 5rem; margin-top: 0.5rem; overflow: visible; }
+    .main .a { fill: var(--accent-soft); }
+    .main .l { fill: none; stroke: var(--chart); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .main svg { animation: reveal 1600ms 300ms var(--ease) both; }
+    .float { position: absolute; width: 9.5rem; animation: bob 6s ease-in-out infinite; }
+    .float.one { left: -0.5rem; bottom: -1.5rem; } .float.two { right: -0.5rem; top: -1.75rem; animation-delay: -3s; }
+    .facts { display: grid; gap: 0.75rem; margin-top: 1rem; }
+    .facts li { display: grid; gap: 0.25rem; padding: 1.125rem; }
+    @keyframes reveal { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -5% -10% 0); } }
+    @keyframes bob { 50% { transform: translateY(-8px); } }
+    @media (min-width: 56rem) {
+      .hero { grid-template-columns: 1.1fr 0.9fr; padding-block: 3.5rem 6rem; gap: 3rem; }
+      .facts { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2rem; }
+      h1 { font-size: 3.5rem; }
     }
   `
 })
