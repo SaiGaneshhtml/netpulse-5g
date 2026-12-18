@@ -91,11 +91,14 @@ test('server actions change the server', async () => {
 
 test('automatic faults raise alarms and clear themselves', () => {
   let now = Date.now();
-  const sim = new Simulator({ autoFaults: true, now });
+  // A fixed random sequence keeps this test the same on every run.
+  let seed = 12345;
+  const random = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+  const sim = new Simulator({ autoFaults: true, now, random });
   assert.ok(sim.alarms().some(a => a.clearedAt), 'history has past alarms');
   const seen = new Set(sim.faults().map(f => f.id));
   const first = new Set(seen);
-  for (let i = 0; i < 180; i++) {
+  for (let i = 0; i < 360; i++) {
     sim.tick((now += TICK_MS));
     sim.faults().forEach(f => seen.add(f.id));
     assert.ok(sim.faults().length <= 1);
