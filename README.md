@@ -14,6 +14,7 @@ A 5G core is made of several network functions, each producing its own counters 
 | 2026-12-17 | Step 1: network simulator, APIs, guest, user and admin roles, automatic demo faults, CSV download, MongoDB accounts, tests |
 | 2026-12-18 | Step 2: Angular app with landing page, sign-up, login, guest demo, route guards, live Overview, app shell, mobile layout, 65 tests |
 | 2026-12-18 | Step 3: KPIs (spotlight, 15 min / 1 h / 6 h, limits), Alarms (active and history, acknowledge, demo fault simulator for admins), Inventory (site map, server meters), animated charts and counters, new look, 75 tests |
+| 2026-12-18 | Polish: street map (OpenStreetMap), click-to-open graph hints on Overview, welcome tour, Guide page, how-it-works on the start page, 76 tests |
 
 ## Roadmap
 
@@ -29,11 +30,12 @@ A 5G core is made of several network functions, each producing its own counters 
 
 The backend and the first part of the Angular app. Everything shown is **demo data**.
 
+- Welcome tour for new visitors (reopen with Help) and a Guide page that explains the app and every KPI
 - Landing page, sign-up and login with clear errors, guest "View demo", sign out
 - Overview: 5 site statuses, key KPIs with small trends, latest alarms, live updates
 - KPIs: pick a KPI for a big chart with limits, switch site and time range, download CSV (signed in)
 - Alarms: active and history, admins acknowledge and start demo faults
-- Inventory: site map, server CPU, memory and temperature, admin reboot and maintenance
+- Inventory: street map (OpenStreetMap through Leaflet, no API key needed), server CPU, memory and temperature, admin reboot and maintenance
 
 Backend:
 

@@ -34,3 +34,5 @@
 .skeleton { min-height: 18rem; background: linear-gradient(90deg, var(--surface-2), var(--surface), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
 @media (min-width: 40rem) { .devices { grid-template-columns: repeat(2, 1fr); } .summary { grid-template-columns: repeat(4, 1fr); } }
 @media (min-width: 64rem) { .devices { grid-template-columns: repeat(3, 1fr); } }
+
+.map-note { margin-top: 0.5rem; }

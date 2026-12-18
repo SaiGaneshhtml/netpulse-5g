@@ -19,6 +19,18 @@ function setup(role: Role) {
 }
 
 describe('Shell', () => {
+  it('has a Help button that opens the welcome tour', () => {
+    const { el, fixture } = setup('guest');
+    el.querySelector<HTMLButtonElement>('.help')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('[role=dialog]')?.textContent).toContain('Welcome to NetPulse 5G');
+    el.querySelector<HTMLButtonElement>('[role=dialog] .btn-primary')!.click();
+    fixture.detectChanges();
+    el.querySelector<HTMLButtonElement>('[role=dialog] .close')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('[role=dialog]')).toBeNull();
+  });
+
   it('tells guests they are viewing demo data and offers sign-up', () => {
     const { el } = setup('guest');
     expect(el.querySelector('.banner')?.textContent).toContain("You're viewing demo data. Sign up to download it.");
@@ -36,9 +48,9 @@ describe('Shell', () => {
     expect(setup('admin').el.textContent).toContain('Admin');
   });
 
-  it('lists the four screens and marks the live connection', () => {
+  it('lists the screens and marks the live connection', () => {
     const { el } = setup('user');
-    expect([...el.querySelectorAll('nav a')].map(a => a.textContent?.trim())).toEqual(['Overview', 'KPIs', 'Alarms', 'Inventory']);
+    expect([...el.querySelectorAll('nav a')].map(a => a.textContent?.trim())).toEqual(['Overview', 'KPIs', 'Alarms', 'Inventory', 'Guide']);
     expect(el.querySelector('.conn')?.textContent).toContain('Live');
   });
 
@@ -51,11 +63,11 @@ describe('Shell', () => {
 
   it('sends guests to the start page and others to login when they leave', () => {
     const guest = setup('guest');
-    guest.el.querySelector<HTMLButtonElement>('.who .btn')!.click();
+    guest.el.querySelector<HTMLButtonElement>('.who button:last-child')!.click();
     expect(guest.auth.logout).toHaveBeenCalledWith('signed-out', '/');
     TestBed.resetTestingModule();
     const user = setup('user');
-    user.el.querySelector<HTMLButtonElement>('.who .btn')!.click();
+    user.el.querySelector<HTMLButtonElement>('.who button:last-child')!.click();
     expect(user.auth.logout).toHaveBeenCalledWith('signed-out', '/login');
   });
 });

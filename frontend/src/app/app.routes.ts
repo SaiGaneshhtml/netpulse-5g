@@ -13,6 +13,7 @@ export const routes: Routes = [
       { path: 'overview', title: 'Overview | NetPulse 5G', loadComponent: () => import('./pages/overview/overview').then(m => m.Overview) },
       { path: 'kpis', title: 'KPIs | NetPulse 5G', loadComponent: () => import('./pages/kpis/kpis').then(m => m.Kpis) },
       { path: 'alarms', title: 'Alarms | NetPulse 5G', loadComponent: () => import('./pages/alarms/alarms').then(m => m.Alarms) },
+      { path: 'guide', title: 'Guide | NetPulse 5G', loadComponent: () => import('./pages/guide/guide').then(m => m.Guide) },
       { path: 'inventory', title: 'Inventory | NetPulse 5G', loadComponent: () => import('./pages/inventory/inventory').then(m => m.Inventory) }
     ]
   },

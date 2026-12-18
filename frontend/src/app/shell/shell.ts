@@ -2,11 +2,13 @@ import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { LiveService } from '../core/live.service';
+import { TourService } from '../core/tour.service';
+import { Tour } from '../ui/tour';
 import { Brand } from '../ui/brand';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, Brand],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, Brand, Tour],
   styleUrl: './shell.css',
   template: `
     <header class="top">
@@ -24,6 +26,7 @@ import { Brand } from '../ui/brand';
             <span class="name">{{ auth.user()?.username }}</span>
             <span class="chip">{{ auth.role() === 'admin' ? 'Admin' : 'User' }}</span>
           }
+          <button type="button" class="btn btn-quiet help" (click)="tour.start()" aria-label="Open the welcome tour"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M6.2 6.3a1.9 1.9 0 113 1.5c-.7.5-1.2.8-1.2 1.6M8 11.6v.1" /></svg> Help</button>
           <button type="button" class="btn btn-quiet" (click)="leave()">{{ auth.isGuest() ? 'Leave demo' : 'Sign out' }}</button>
         </div>
       </div>
@@ -48,20 +51,25 @@ import { Brand } from '../ui/brand';
     }
 
     <main class="page content"><router-outlet /></main>
+    <app-tour />
   `
 })
 export class Shell implements OnInit, OnDestroy {
   protected readonly auth = inject(AuthService);
   protected readonly live = inject(LiveService);
+  protected readonly tour = inject(TourService);
   protected readonly items = [
     { name: 'Overview', path: '/overview' },
     { name: 'KPIs', path: '/kpis' },
     { name: 'Alarms', path: '/alarms' },
-    { name: 'Inventory', path: '/inventory' }
+    { name: 'Inventory', path: '/inventory' },
+    { name: 'Guide', path: '/guide' }
   ];
 
   ngOnInit(): void {
     this.live.start();
+    // New visitors get the welcome tour once.
+    setTimeout(() => this.tour.startIfNew(), 700);
   }
 
   ngOnDestroy(): void {

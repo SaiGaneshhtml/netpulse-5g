@@ -37,6 +37,16 @@ import { Brand } from '../../ui/brand';
         <div class="card pv float two"><span class="small muted">Downlink</span><strong>624 Mbps</strong></div>
       </div>
 
+      <section class="how" aria-labelledby="how-title">
+        <h2 id="how-title">New here? Start in one minute</h2>
+        <p class="muted">NetPulse 5G shows if a mobile network is healthy, and what is wrong when it is not.</p>
+        <ol>
+          <li class="card"><span class="n" aria-hidden="true">1</span><h3>View the demo</h3><p class="muted">No sign-up. Click "View demo" and look around.</p></li>
+          <li class="card"><span class="n" aria-hidden="true">2</span><h3>Click a tile</h3><p class="muted">Every KPI opens a full graph. Alarms and the map show what is wrong.</p></li>
+          <li class="card"><span class="n" aria-hidden="true">3</span><h3>Create an account</h3><p class="muted">Free. Download your data as CSV and save your settings.</p></li>
+        </ol>
+      </section>
+
       <ul class="facts">
         <li class="card lift"><h2>Live</h2><p class="muted">Numbers refresh every 5 seconds.</p></li>
         <li class="card lift"><h2>Faults to watch</h2><p class="muted">Overheating, a radio going down and heavy load raise alarms, then clear.</p></li>
@@ -65,12 +75,18 @@ import { Brand } from '../../ui/brand';
     .main svg { animation: reveal 1600ms 300ms var(--ease) both; }
     .float { position: absolute; width: 9.5rem; animation: bob 6s ease-in-out infinite; }
     .float.one { left: -0.5rem; bottom: -1.5rem; } .float.two { right: -0.5rem; top: -1.75rem; animation-delay: -3s; }
+    .how { display: grid; gap: 0.5rem; margin-top: 1rem; }
+    .how ol { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+    .how li { display: grid; gap: 0.25rem; padding: 1.125rem; }
+    .n { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--grad); color: #fff; font-weight: 700; }
     .facts { display: grid; gap: 0.75rem; margin-top: 1rem; }
     .facts li { display: grid; gap: 0.25rem; padding: 1.125rem; }
     @keyframes reveal { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -5% -10% 0); } }
     @keyframes bob { 50% { transform: translateY(-8px); } }
     @media (min-width: 56rem) {
       .hero { grid-template-columns: 1.1fr 0.9fr; padding-block: 3.5rem 6rem; gap: 3rem; }
+      .how { grid-column: 1 / -1; }
+      .how ol { grid-template-columns: repeat(3, 1fr); }
       .facts { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2rem; }
       h1 { font-size: 3.5rem; }
     }

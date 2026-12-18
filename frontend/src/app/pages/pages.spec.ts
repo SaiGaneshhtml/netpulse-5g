@@ -11,6 +11,9 @@ import { Alarms } from './alarms/alarms';
 import { Inventory } from './inventory/inventory';
 import { Kpis } from './kpis/kpis';
 
+// The real map needs a browser layout, so the tests use the drawn fallback map.
+vi.mock('leaflet', () => { throw new Error('map not available in tests'); });
+
 const catalog: KpiInfo[] = [
   { id: 'latency', name: 'Latency', group: 'Quality', unit: 'ms', explanation: 'Packet delay.', bad: 'high', warning: 20, critical: 35 },
   { id: 'active_ues', name: 'Active UEs', group: 'Traffic', unit: 'UEs', explanation: 'Devices in use.', bad: null, warning: null, critical: null }
@@ -98,6 +101,7 @@ describe('Inventory', () => {
     const f = TestBed.createComponent(Inventory);
     f.detectChanges();
     await f.whenStable();
+    await new Promise(r => setTimeout(r, 50));
     f.detectChanges();
     const el = f.nativeElement as HTMLElement;
     expect(el.querySelectorAll('.node').length).toBe(2);

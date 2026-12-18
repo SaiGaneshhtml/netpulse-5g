@@ -8,7 +8,7 @@ import { Component, computed, input } from '@angular/core';
       @if (path(); as d) { <path [attr.d]="d" fill="none" stroke="var(--chart)" stroke-width="1.75" vector-effect="non-scaling-stroke" stroke-linejoin="round" /> }
     </svg>
   `,
-  styles: `:host { display: block; } svg { display: block; width: 100%; height: 2rem; overflow: visible; }`
+  styles: `:host { display: block; } svg { display: block; width: 100%; height: var(--spark-h, 2rem); overflow: visible; transition: height 260ms cubic-bezier(0.22, 1, 0.36, 1); }`
 })
 export class Sparkline {
   readonly values = input.required<number[]>();

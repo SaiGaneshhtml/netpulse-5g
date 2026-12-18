@@ -26,6 +26,7 @@
             <span class="site-name">{{ site.name }}</span>
             <app-status [status]="site.status" />
             <span class="muted small">{{ site.alarms }} {{ site.alarms === 1 ? 'alarm' : 'alarms' }}</span>
+            <span class="more">See on map <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg></span>
           </a>
         </li>
       }
@@ -34,7 +35,8 @@
 
   <div class="columns">
     <section aria-labelledby="kpi-title" class="block">
-      <h2 id="kpi-title">Key KPIs, last hour</h2>
+      <div class="section-head"><h2 id="kpi-title">Key KPIs, last hour</h2><a routerLink="/kpis">All 13 KPIs</a></div>
+      <p class="muted small tip-line">Tip: click any tile to open its full graph.</p>
       @if (tiles().length) {
         <ul class="tiles">
           @for (tile of tiles(); track tile.info.id; let i = $index) {
@@ -46,6 +48,7 @@
                 </span>
                 <span class="value"><app-count [value]="tile.value" [digits]="tile.digits" /> <span class="unit muted">{{ tile.info.unit }}</span></span>
                 <app-sparkline [values]="tile.trend" [label]="tile.info.name + ' trend over the last hour'" />
+                <span class="more">View full graph <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg></span>
               </a>
             </li>
           }

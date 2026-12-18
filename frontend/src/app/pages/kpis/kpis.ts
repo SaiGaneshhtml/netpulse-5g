@@ -44,6 +44,7 @@ export class Kpis implements OnInit {
   protected readonly failed = signal(false);
   protected readonly downloading = signal(false);
   protected readonly downloadError = signal('');
+  private scrolled = false;
 
   protected readonly groups = computed(() => ['All', ...new Set(this.catalog().map(k => k.group))]);
   protected readonly selectedId = computed(() => this.kpi() ?? this.catalog()[0]?.id ?? '');
@@ -72,6 +73,7 @@ export class Kpis implements OnInit {
       )
       .subscribe(points => {
         this.loading.set(false);
+        if (!this.scrolled && this.kpi()) { this.scrolled = true; setTimeout(() => document.getElementById('spotlight')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 150); }
         if (points) { this.points.set(points); this.failed.set(false); } else if (!this.points().length) this.failed.set(true);
       });
   }

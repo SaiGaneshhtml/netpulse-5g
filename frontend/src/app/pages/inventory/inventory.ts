@@ -8,13 +8,14 @@ import { DataService, Hardware } from '../../core/data.service';
 import { LiveService } from '../../core/live.service';
 import { Radio, Server, Status } from '../../core/models';
 import { Count } from '../../ui/count';
+import { MapNode, SiteMap } from '../../ui/site-map';
 import { StatusLabel } from '../../ui/status-label';
 
 const worst = (list: Status[]): Status => (list.includes('critical') ? 'critical' : list.includes('warning') ? 'warning' : 'healthy');
 
 @Component({
   selector: 'app-inventory',
-  imports: [DatePipe, DecimalPipe, Count, StatusLabel],
+  imports: [DatePipe, DecimalPipe, Count, SiteMap, StatusLabel],
   styleUrl: './inventory.css',
   templateUrl: './inventory.html'
 })
@@ -33,17 +34,18 @@ export class Inventory implements OnInit {
   protected readonly failed = signal(false);
   protected readonly error = signal('');
   protected readonly busyId = signal('');
+  protected readonly mapFailed = signal(false);
 
   /** Sites placed on the map from their coordinates. */
   protected readonly map = computed(() => {
     const h = this.hardware();
-    if (!h) return { nodes: [] as { id: string; name: string; x: number; y: number; status: Status; servers: number; radios: number }[], hub: null as { id: string; x: number; y: number } | null };
+    if (!h) return { nodes: [] as (MapNode & { x: number; y: number })[], hub: null as { id: string; x: number; y: number } | null };
     const lons = h.sites.map(s => s.longitude), lats = h.sites.map(s => s.latitude);
     const [x0, x1, y0, y1] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
-    const nodes = h.sites.map(s => {
+    const nodes: (MapNode & { x: number; y: number })[] = h.sites.map(s => {
       const servers = h.servers.filter(v => v.siteId === s.id), radios = h.radios.filter(r => r.siteId === s.id);
       return {
-        id: s.id, name: s.name, servers: servers.length, radios: radios.length,
+        id: s.id, name: s.name, latitude: s.latitude, longitude: s.longitude, servers: servers.length, radios: radios.length,
         x: 70 + ((s.longitude - x0) / (x1 - x0 || 1)) * 500,
         y: 30 + ((y1 - s.latitude) / (y1 - y0 || 1)) * 200,
         status: worst([...servers.map(v => v.status), ...radios.map(r => r.status)])

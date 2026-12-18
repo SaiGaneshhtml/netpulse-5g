@@ -5,12 +5,13 @@ export const TICK_MS = 5000;
 const HISTORY_MS = 6 * 60 * 60_000;
 const MAX_ALARMS = 500;
 
+/** Demo sites are spread over one city so the map has something to show. They are not real cell sites. */
 const SITES: Site[] = [
-  { id: 'site-1', name: 'Demo North', latitude: 0.12, longitude: 0.05 },
-  { id: 'site-2', name: 'Demo East', latitude: 0.03, longitude: 0.16 },
-  { id: 'site-3', name: 'Demo Central', latitude: 0.02, longitude: 0.04 },
-  { id: 'site-4', name: 'Demo South', latitude: -0.1, longitude: 0.07 },
-  { id: 'site-5', name: 'Demo West', latitude: 0.01, longitude: -0.09 }
+  { id: 'site-1', name: 'Demo North', latitude: 13.075, longitude: 77.59 },
+  { id: 'site-2', name: 'Demo East', latitude: 12.985, longitude: 77.71 },
+  { id: 'site-3', name: 'Demo Central', latitude: 12.9716, longitude: 77.5946 },
+  { id: 'site-4', name: 'Demo South', latitude: 12.88, longitude: 77.61 },
+  { id: 'site-5', name: 'Demo West', latitude: 12.97, longitude: 77.48 }
 ];
 
 const SERVER_SITES: [string, string][] = [

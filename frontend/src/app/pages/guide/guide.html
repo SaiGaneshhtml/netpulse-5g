@@ -1,0 +1,65 @@
+<div class="page-enter">
+  <header class="page-head">
+    <div>
+      <h1>Guide</h1>
+      <p class="muted small">New here? This page explains what NetPulse 5G is and how to use it.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="tour.start()">Replay the welcome tour</button>
+  </header>
+
+  <section class="card intro">
+    <h2>What is this app for?</h2>
+    <p>A 5G network carries the data for thousands of phones. The people who run it need to know, quickly, <strong>if it is working well and, if not, what is wrong</strong>. NetPulse 5G shows that in one place: how well phones connect, how fast data moves, which alarms are open, and how the servers and radios are doing.</p>
+    <p class="muted">Everything here is <strong>demo data</strong> from a simulator that behaves like a real network. Nothing is connected to a real operator.</p>
+  </section>
+
+  <h2 class="gap">Use it in 4 steps</h2>
+  <ol class="steps">
+    @for (s of steps; track s.path; let i = $index) {
+      <li class="card lift enter" [style.--i]="i">
+        <span class="num" aria-hidden="true">{{ i + 1 }}</span>
+        <h3>{{ s.title }}</h3>
+        <p class="muted">{{ s.text }}</p>
+        <a [routerLink]="s.path">{{ s.cta }}</a>
+      </li>
+    }
+  </ol>
+
+  <div class="two">
+    <section class="card pad">
+      <h2>What the colours mean</h2>
+      <p class="muted small">A colour is always shown with a word and an icon.</p>
+      <ul class="legend">
+        <li><app-status status="healthy" /><span>Everything is within its limits.</span></li>
+        <li><app-status status="warning" /><span>Getting worse. Keep an eye on it.</span></li>
+        <li><app-status status="critical" /><span>Past the limit. Needs action now.</span></li>
+      </ul>
+    </section>
+    <section class="card pad">
+      <h2>Who can do what</h2>
+      <table>
+        <caption class="sr-only">Access by role</caption>
+        <thead><tr><th scope="col">Role</th><th scope="col">Can do</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Guest</th><td>View everything. No sign-up.</td></tr>
+          <tr><th scope="row">User</th><td>Also download CSV and save preferences.</td></tr>
+          <tr><th scope="row">Admin</th><td>Also start demo faults, acknowledge alarms, reboot servers.</td></tr>
+        </tbody>
+      </table>
+      @if (auth.isGuest()) { <a routerLink="/signup" class="btn btn-primary">Create a free account</a> }
+    </section>
+  </div>
+
+  <h2 class="gap">KPIs in plain words</h2>
+  <p class="muted small">KPI means key performance indicator: a number that shows how well something works.</p>
+  @for (g of groups(); track g.name) {
+    <section class="gloss">
+      <h3>{{ g.name }}</h3>
+      <dl>
+        @for (k of g.items; track k.id) {
+          <div><dt><a [routerLink]="['/kpis']" [queryParams]="{ kpi: k.id }">{{ k.name }}</a> <span class="muted small">{{ k.unit }}</span></dt><dd class="muted">{{ k.explanation }}</dd></div>
+        }
+      </dl>
+    </section>
+  }
+</div>

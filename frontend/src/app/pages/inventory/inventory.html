@@ -20,6 +20,10 @@
       <h2 id="map-title">Site map</h2>
       @if (site()) { <button type="button" class="btn btn-secondary" (click)="pick(null)">Show all sites</button> }
     </div>
+    @if (!mapFailed()) {
+      <app-site-map [nodes]="map().nodes" [selected]="site() ?? null" (picked)="pick($event)" (failed)="mapFailed.set(true)" />
+      <p class="muted small map-note">Demo sites placed on a real map. Click a pin to focus on that site.</p>
+    } @else {
     <svg viewBox="0 0 640 260" class="map" role="group" aria-label="Map of the 5 demo sites">
       @if (map().hub; as hub) {
         @for (n of map().nodes; track n.id) {
@@ -36,6 +40,7 @@
         </g>
       }
     </svg>
+    }
   </section>
 
   @if (error()) { <p class="notice notice-error" role="alert">{{ error() }}</p> }
