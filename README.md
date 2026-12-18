@@ -12,9 +12,11 @@ A 5G core is made of several network functions, each producing its own counters 
 |---|---|
 | 2026-12-16 | Project started: sign-in API with JWT and README |
 | 2026-12-17 | Step 1: network simulator, APIs, guest, user and admin roles, automatic demo faults, CSV download, MongoDB accounts, tests |
-| 2026-12-18 | Step 2: Angular app with landing page, sign-up, login, guest demo, route guards, live Overview, app shell, mobile layout, 65 tests |
-| 2026-12-18 | Step 3: KPIs (spotlight, 15 min / 1 h / 6 h, limits), Alarms (active and history, acknowledge, demo fault simulator for admins), Inventory (site map, server meters), animated charts and counters, new look, 75 tests |
-| 2026-12-18 | Polish: street map (OpenStreetMap), click-to-open graph hints on Overview, welcome tour, Guide page, how-it-works on the start page, 76 tests |
+| 2026-12-18 | Step 2: Angular app. Landing page, sign-up and login with inline errors, guest "View demo", route guards for guest, user and admin, live Overview, app shell, mobile layout |
+| 2026-12-18 | Step 3: KPIs page (big chart, limit lines, 15 min / 1 h / 6 h, site picker, CSV), Alarms page (active and history, acknowledge, demo fault simulator for admins), Inventory page (server meters, admin actions) |
+| 2026-12-18 | Look and feel: gradient theme, animated charts and counters, hover hints that say "click for the full graph", reduced-motion support |
+| 2026-12-18 | Help for new users: welcome tour, Help button, Guide page with every KPI in plain words, "start in one minute" section on the start page |
+| 2026-12-18 | Inventory map: real street map (OpenStreetMap through Leaflet) with the demo sites placed in one city. Tests: 76 frontend tests, and the automatic-fault backend test now uses a fixed random sequence |
 
 ## Roadmap
 
@@ -28,7 +30,7 @@ A 5G core is made of several network functions, each producing its own counters 
 
 ## What works now
 
-The backend and the first part of the Angular app. Everything shown is **demo data**.
+The backend and the Angular app. Everything shown is **demo data**.
 
 - Welcome tour for new visitors (reopen with Help) and a Guide page that explains the app and every KPI
 - Landing page, sign-up and login with clear errors, guest "View demo", sign out
