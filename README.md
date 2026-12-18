@@ -12,20 +12,27 @@ A 5G core is made of several network functions, each producing its own counters 
 |---|---|
 | 2026-12-16 | Project started: sign-in API with JWT and README |
 | 2026-12-17 | Step 1: network simulator, APIs, guest, user and admin roles, automatic demo faults, CSV download, MongoDB accounts, tests |
+| 2026-12-18 | Step 2: Angular app with landing page, sign-up, login, guest demo, route guards, live Overview, app shell, mobile layout, 65 tests |
 
 ## Roadmap
 
 | Step | Goal | State |
 |---|---|---|
 | 1 | Backend with simulated data | Done |
-| 2 | Angular app: sign-up, login, "View demo" and Overview screen | Next |
-| 3 | KPIs, Alarms and Inventory screens, mobile layout | Planned |
+| 2 | Angular app: sign-up, login, "View demo" and Overview screen | Done |
+| 3 | KPIs, Alarms and Inventory screens | Next |
 | 4 | Docker Compose, more tests, setup guide | Planned |
 | 5 | Real data from Open5GS through Prometheus and node_exporter | Planned |
 
 ## What works now
 
-The backend with simulated data. Everything it returns is **demo data**.
+The backend and the first part of the Angular app. Everything shown is **demo data**.
+
+- Landing page, sign-up and login with clear errors, guest "View demo", sign out
+- Overview: 5 site statuses, key KPIs with small trends, latest alarms, live updates
+- KPIs, Alarms and Inventory are "coming soon" pages until step 3
+
+Backend:
 
 - 5 sites, 6 servers, 5 radio units and 13 KPIs, updated every 5 seconds, with 6 hours of history
 - Three faults (server overheat, radio down, high load) that change KPIs, hardware and alarms together
@@ -47,6 +54,15 @@ npm run dev
 ```
 
 Tests: `npm test`
+
+Then, in a second terminal, start the app (it proxies `/api` to port 3000):
+
+```bash
+cd frontend
+npm ci
+npm start   # http://localhost:4200
+npm test -- --watch=false
+```
 
 ## API
 

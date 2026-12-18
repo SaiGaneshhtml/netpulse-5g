@@ -1,0 +1,86 @@
+@if (data(); as d) {
+  <header class="head">
+    <div>
+      <h1>{{ headline() }}</h1>
+      <p class="muted small">Updated {{ d.time | date: 'mediumTime' }}. Refreshes every 5 seconds.</p>
+    </div>
+    <span class="chip">{{ d.label }} data</span>
+  </header>
+
+  <section aria-labelledby="sites-title" class="block">
+    <h2 id="sites-title" class="sr-only">Sites</h2>
+    <ul class="sites card">
+      @for (site of sites(); track site.id) {
+        <li>
+          <a [routerLink]="['/inventory']" [queryParams]="{ site: site.id }" class="site">
+            <span class="site-name">{{ site.name }}</span>
+            <app-status [status]="site.status" />
+            <span class="muted small">{{ site.alarms }} {{ site.alarms === 1 ? 'alarm' : 'alarms' }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <div class="columns">
+    <section aria-labelledby="kpi-title" class="block">
+      <h2 id="kpi-title">Key KPIs, last hour</h2>
+      @if (tiles().length) {
+        <ul class="tiles">
+          @for (tile of tiles(); track tile.info.id) {
+            <li class="card">
+              <a [routerLink]="['/kpis']" [queryParams]="{ kpi: tile.info.id }" class="tile" [title]="tile.info.explanation">
+                <span class="tile-top">
+                  <span>{{ tile.info.name }}</span>
+                  @if (tile.status) { <app-status [status]="tile.status" /> }
+                </span>
+                <span class="value">{{ tile.text }} <span class="unit muted">{{ tile.info.unit }}</span></span>
+                <app-sparkline [values]="tile.trend" [label]="tile.info.name + ' trend over the last hour'" />
+              </a>
+            </li>
+          }
+        </ul>
+      } @else if (loadingKpis()) {
+        <ul class="tiles" aria-hidden="true">
+          @for (n of [1, 2, 3, 4, 5, 6]; track n) { <li class="card skeleton"></li> }
+        </ul>
+        <p class="sr-only" role="status">Loading KPIs</p>
+      } @else {
+        <p class="notice">The KPI list did not load. Reload the page to try again.</p>
+      }
+    </section>
+
+    <section aria-labelledby="alarm-title" class="block">
+      <div class="section-head">
+        <h2 id="alarm-title">Latest alarms</h2>
+        <a routerLink="/alarms">View all</a>
+      </div>
+      <ul class="alarms card">
+        @for (alarm of alarms(); track alarm.id) {
+          <li>
+            <a routerLink="/alarms" [queryParams]="{ alarm: alarm.id }" class="alarm">
+              <span class="alarm-title">{{ alarm.problem }}</span>
+              <span class="muted small">{{ alarm.site }} at {{ alarm.raisedAt | date: 'shortTime' }}</span>
+              <app-status [status]="alarm.status" />
+              <span class="sr-only">{{ alarm.severity }} alarm</span>
+            </a>
+          </li>
+        } @empty {
+          <li class="empty">No active alarms right now. New ones appear here as they are raised.</li>
+        }
+      </ul>
+    </section>
+  </div>
+} @else if (live.state() === 'offline') {
+  <section class="card problem">
+    <h1>Can't load the network status</h1>
+    <p class="muted">The server isn't answering. We'll keep trying, or you can try again now.</p>
+    <button type="button" class="btn btn-primary" (click)="retry()">Try again</button>
+  </section>
+} @else {
+  <div aria-hidden="true">
+    <div class="skeleton line wide"></div>
+    <ul class="sites card skeleton-sites"></ul>
+  </div>
+  <p class="sr-only" role="status">Loading the network status</p>
+}

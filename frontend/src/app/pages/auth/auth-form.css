@@ -1,0 +1,6 @@
+.wrap { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+.bar { display: flex; align-items: center; justify-content: space-between; min-height: 4rem; }
+.center { display: grid; place-items: start center; padding: 1.5rem var(--space) 3rem; }
+.panel { width: 100%; max-width: 26rem; padding: 1.5rem; display: grid; gap: 1.25rem; box-shadow: var(--shadow); }
+form { display: grid; gap: 1rem; }
+.alt { display: grid; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.9375rem; }
