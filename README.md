@@ -4,6 +4,8 @@
 
 A web dashboard for watching the health of a 5G network: KPIs, alarms and hardware in one place, updated live. It is built in public, step by step.
 
+**Live demo:** https://netpluse-5g-live.netlify.app/
+
 ## What it is
 
 A 5G core is made of many network functions, each producing its own counters and logs. Finding out whether the network is healthy means checking them one by one. NetPulse 5G brings the important numbers together and answers two questions fast: **is the network healthy, and if not, what is wrong?**
