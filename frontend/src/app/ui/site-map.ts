@@ -29,7 +29,9 @@ export class SiteMap {
     inject(DestroyRef).onDestroy(() => { this.resizer?.disconnect(); this.map?.remove(); });
     afterNextRender(async () => {
       try {
-        this.lib = await import('leaflet');
+        // Leaflet is a CommonJS package, so a production build puts it under `default`.
+        const module = (await import('leaflet')) as typeof Leaflet & { default?: typeof Leaflet };
+        this.lib = module.default ?? module;
         const L = this.lib;
         this.map = L.map(this.host().nativeElement, { zoomControl: true, scrollWheelZoom: false, attributionControl: true }).setView([12.9716, 77.5946], 12);
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(this.map);
@@ -37,7 +39,8 @@ export class SiteMap {
         this.resizer = new ResizeObserver(() => this.map?.invalidateSize());
         this.resizer.observe(this.host().nativeElement);
         this.sync();
-      } catch {
+      } catch (error) {
+        console.warn('The street map could not start, so the drawn map is shown instead.', error);
         this.failed.emit();
       }
     });
