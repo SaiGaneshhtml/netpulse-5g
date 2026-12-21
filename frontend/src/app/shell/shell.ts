@@ -3,12 +3,13 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { LiveService } from '../core/live.service';
 import { TourService } from '../core/tour.service';
+import { Footer } from '../ui/footer';
 import { Tour } from '../ui/tour';
 import { Brand } from '../ui/brand';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, Brand, Tour],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, Brand, Footer, Tour],
   styleUrl: './shell.css',
   template: `
     <header class="top">
@@ -18,7 +19,7 @@ import { Brand } from '../ui/brand';
         <div class="who">
           <span class="conn" [class]="live.state()" role="status">
             <span class="dot" aria-hidden="true"></span>
-            {{ live.state() === 'live' ? 'Live' : live.state() === 'connecting' ? 'Connecting' : 'Reconnecting' }}
+            {{ live.state() === 'live' ? (live.transport() === 'polling' ? 'Live (refreshing)' : 'Live') : live.state() === 'connecting' ? 'Connecting' : 'Reconnecting' }}
           </span>
           @if (auth.isGuest()) {
             <span class="chip">Guest</span>
@@ -51,6 +52,7 @@ import { Brand } from '../ui/brand';
     }
 
     <main class="page content"><router-outlet /></main>
+    <app-footer />
     <app-tour />
   `
 })

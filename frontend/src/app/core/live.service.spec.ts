@@ -72,4 +72,70 @@ describe('LiveService', () => {
     live.stop();
     expect(logout).toHaveBeenCalledWith('expired');
   });
+
+  describe('when the stream does not work', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    /** Behaves like a proxy that holds the stream back: it stays open and says nothing until aborted. */
+    function silentStream(init?: RequestInit): Promise<Response> {
+      return Promise.resolve(new Response(new ReadableStream({
+        start(controller) { init?.signal?.addEventListener('abort', () => controller.error(new DOMException('aborted', 'AbortError'))); }
+      }), { status: 200 }));
+    }
+    const route = (stream: (init?: RequestInit) => Promise<Response>) => vi.spyOn(globalThis, 'fetch').mockImplementation(((url: string, init?: RequestInit) =>
+      url.endsWith('/api/overview') ? Promise.resolve(new Response(JSON.stringify(overview), { status: 200 })) : stream(init)) as typeof fetch);
+
+    it('falls back to asking every 5 seconds when the stream keeps failing', async () => {
+      const fetchSpy = route(() => Promise.reject(new TypeError('Failed to fetch')));
+      const live = TestBed.inject(LiveService);
+      live.start();
+      await vi.advanceTimersByTimeAsync(2100);
+      expect(live.transport()).toBe('polling');
+      expect(live.state()).toBe('live');
+      expect(live.data()?.label).toBe('Demo');
+
+      const before = fetchSpy.mock.calls.filter(c => String(c[0]).endsWith('/api/overview')).length;
+      await vi.advanceTimersByTimeAsync(10100);
+      expect(fetchSpy.mock.calls.filter(c => String(c[0]).endsWith('/api/overview')).length).toBe(before + 2);
+      live.stop();
+    });
+
+    it('falls back when the stream stays open but silent', async () => {
+      route(silentStream);
+      const live = TestBed.inject(LiveService);
+      live.start();
+      await vi.advanceTimersByTimeAsync(12100 + 2100 + 12100);
+      expect(live.transport()).toBe('polling');
+      expect(live.data()?.label).toBe('Demo');
+      live.stop();
+    });
+
+    it('goes back to the stream when it starts working again', async () => {
+      let working = false;
+      const fetchSpy = route(init => (working ? Promise.resolve(streamOf(`data: ${JSON.stringify(overview)}\n\n`)) : Promise.reject(new TypeError('Failed to fetch'))));
+      const live = TestBed.inject(LiveService);
+      live.start();
+      await vi.advanceTimersByTimeAsync(2100);
+      expect(live.transport()).toBe('polling');
+      working = true;
+      await vi.advanceTimersByTimeAsync(60500);
+      expect(live.transport()).toBe('stream');
+      const polls = fetchSpy.mock.calls.filter(c => String(c[0]).endsWith('/api/overview')).length;
+      await vi.advanceTimersByTimeAsync(20000);
+      expect(fetchSpy.mock.calls.filter(c => String(c[0]).endsWith('/api/overview')).length).toBe(polls);
+      live.stop();
+    });
+
+    it('signs out when polling is told the session ended', async () => {
+      vi.spyOn(globalThis, 'fetch').mockImplementation(((url: string) =>
+        url.endsWith('/api/overview') ? Promise.resolve(new Response(null, { status: 401 })) : Promise.reject(new TypeError('Failed to fetch'))) as typeof fetch);
+      const logout = vi.spyOn(TestBed.inject(AuthService), 'logout').mockImplementation(() => undefined);
+      const live = TestBed.inject(LiveService);
+      live.start();
+      await vi.advanceTimersByTimeAsync(2100);
+      expect(logout).toHaveBeenCalledWith('expired');
+      live.stop();
+    });
+  });
 });

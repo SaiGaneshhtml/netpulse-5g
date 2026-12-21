@@ -1,11 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService, messageOf } from '../../core/auth.service';
+import { Footer } from '../../ui/footer';
 import { Brand } from '../../ui/brand';
 
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink, Brand],
+  imports: [RouterLink, Brand, Footer],
   template: `
     <header class="page bar">
       <app-brand />
@@ -53,6 +54,7 @@ import { Brand } from '../../ui/brand';
         <li class="card lift"><h2>Built in public</h2><p class="muted"><a href="https://github.com/SaiGaneshhtml/netpulse-5g">Follow the project on GitHub.</a></p></li>
       </ul>
     </main>
+    <app-footer />
   `,
   styles: `
     .bar { display: flex; align-items: center; justify-content: space-between; min-height: 4rem; }

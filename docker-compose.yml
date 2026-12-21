@@ -1,0 +1,47 @@
+# Runs the whole app: docker compose up --build
+# Needs a .env file next to this one. Run ./scripts/init-env.sh, or copy .env.example to .env and fill it in.
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes:
+      - netpulse-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      MONGO_URL: mongodb://mongo:27017/netpulse
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is missing. Run ./scripts/init-env.sh or see .env.example}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is missing. Choose one with 12 or more characters in .env, see .env.example}
+      AUTO_FAULTS: ${AUTO_FAULTS:-true}
+      # The website and the API share one address, so this only matters if you open the API from another site.
+      FRONTEND_URL: http://localhost:${WEB_PORT:-8080}
+      # nginx sits in front, so rate limits need to read the visitor's address from it.
+      TRUST_PROXY: "1"
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      # Only this computer can open it. Use WEB_BIND=0.0.0.0 in .env to share it on your network.
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:80"
+
+volumes:
+  netpulse-data:

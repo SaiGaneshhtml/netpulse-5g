@@ -1,6 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
+import { apiUrl } from './api-url';
 import { AuthService } from './auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
@@ -9,7 +10,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const isSignIn = request.url.startsWith('/api/auth/') && request.url !== '/api/auth/me';
   const token = auth.token();
 
-  const outgoing = isApi && !isSignIn && token ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : request;
+  // The API may live on another address (Render), so API paths are completed here, in one place.
+  const target = isApi ? request.clone({ url: apiUrl(request.url) }) : request;
+  const outgoing = isApi && !isSignIn && token ? target.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : target;
 
   return next(outgoing).pipe(
     catchError((error: unknown) => {

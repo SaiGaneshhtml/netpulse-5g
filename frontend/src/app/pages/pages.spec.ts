@@ -77,6 +77,25 @@ describe('Alarms', () => {
     expect(el.querySelector('app-fault-panel')).not.toBeNull();
   });
 
+  it('offers sites, not servers, as the target for high load, and shows friendly names on alarms', async () => {
+    const hardware = { sites: [{ id: 'site-2', name: 'Demo East', latitude: 0, longitude: 0 }], servers: [{ id: 'server-1', name: 'demo-core-1' }], radios: [{ id: 'radio-2', name: 'demo-radio-2' }] };
+    configure('admin', { alarms: () => of([alarm()]), faults: () => of([]), hardware: () => of(hardware) });
+    const f = TestBed.createComponent(Alarms);
+    f.detectChanges();
+    await f.whenStable();
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('demo-radio-2 at Demo East');
+    const types = [...el.querySelectorAll<HTMLButtonElement>('.type')];
+    types[2].click();
+    f.detectChanges();
+    const options = [...el.querySelectorAll('#fault-target option')].map(o => o.textContent?.trim());
+    expect(options).toEqual(['Pick a site', 'Demo East']);
+    types[0].click();
+    f.detectChanges();
+    expect([...el.querySelectorAll('#fault-target option')].map(o => o.textContent?.trim())).toEqual(['Pick a server', 'demo-core-1']);
+  });
+
   it('hides admin tools from guests', async () => {
     data('guest');
     const f = TestBed.createComponent(Alarms);

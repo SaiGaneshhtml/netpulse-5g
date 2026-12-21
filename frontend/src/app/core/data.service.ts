@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Alarm, Radio, Server, Site } from './models';
+import { apiUrl } from './api-url';
 import { AuthService } from './auth.service';
 
 export type FaultType = 'server_overheat' | 'radio_down' | 'high_load';
@@ -25,7 +26,7 @@ export class DataService {
 
   /** Downloads a CSV. It uses the signed-in token, so only users and admins can get one. */
   async download(path: string): Promise<void> {
-    const response = await fetch(path, { headers: { Authorization: `Bearer ${this.auth.token() ?? ''}` } });
+    const response = await fetch(apiUrl(path), { headers: { Authorization: `Bearer ${this.auth.token() ?? ''}` } });
     if (!response.ok) throw new Error(`Download failed with ${response.status}`);
     const name = /filename="?([^";]+)"?/.exec(response.headers.get('Content-Disposition') ?? '')?.[1] ?? 'netpulse-demo.csv';
     const url = URL.createObjectURL(await response.blob());

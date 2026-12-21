@@ -41,6 +41,7 @@ function limit(max: number) {
   return (req: Request, res: Response, next: NextFunction) => {
     const now = Date.now();
     const key = req.ip ?? '';
+    if (hits.size > 5000) for (const [k, v] of hits) if (v.until < now) hits.delete(k);
     let entry = hits.get(key);
     if (!entry || entry.until < now) hits.set(key, (entry = { count: 0, until: now + 60_000 }));
     if (++entry.count > max) {

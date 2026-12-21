@@ -17,6 +17,8 @@ export interface UserStore {
   /** Returns false when the username is already taken. */
   create(user: User): Promise<boolean>;
   save(user: User): Promise<void>;
+  /** True when the database answers. Used by /api/health. */
+  ping?(): Promise<boolean>;
 }
 
 export class MemoryUserStore implements UserStore {
@@ -57,6 +59,7 @@ export async function mongoUserStore(url: string): Promise<UserStore & { close()
     async save(user) {
       await users.replaceOne({ username: user.username }, user, { upsert: true });
     },
+    ping: () => client.db().command({ ping: 1 }).then(() => true, () => false),
     close: () => client.close()
   };
 }

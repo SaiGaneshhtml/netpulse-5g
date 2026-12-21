@@ -40,6 +40,9 @@ export class Alarms implements OnInit {
   protected readonly downloading = signal(false);
   private readonly refresh = signal(0);
 
+  /** Friendly names for what an alarm points at (a server, a radio or a site). */
+  private readonly names = signal(new Map<string, string>());
+
   protected readonly rows = computed(() => {
     // "Now" is the server's clock from the live feed, so the text only changes when new data arrives.
     const live = this.live.data();
@@ -47,7 +50,7 @@ export class Alarms implements OnInit {
     return this.alarms()
       .filter(a => this.severity() === 'all' || a.severity === this.severity())
       .sort((a, b) => b.raisedAt.localeCompare(a.raisedAt))
-      .map(a => ({ ...a, site: SITE_NAMES[a.siteId] ?? a.siteId, status: (a.severity === 'critical' ? 'critical' : 'warning') as Status,
+      .map(a => ({ ...a, site: SITE_NAMES[a.siteId] ?? a.siteId, targetName: this.names().get(a.target) ?? a.target, status: (a.severity === 'critical' ? 'critical' : 'warning') as Status,
         duration: this.age(a.raisedAt, a.clearedAt ?? (now ? new Date(now).toISOString() : a.raisedAt)) }));
   });
   protected readonly counts = computed(() => ({
@@ -65,6 +68,10 @@ export class Alarms implements OnInit {
   }
 
   ngOnInit(): void {
+    this.data.hardware().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: h => this.names.set(new Map([...h.sites, ...h.servers, ...h.radios].map(x => [x.id, x.name] as [string, string]))),
+      error: () => undefined
+    });
     // Refetch when the tab changes, after an action, and on every live update (every 5 seconds).
     combineLatest([toObservable(this.tab, { injector: this.injector }), toObservable(this.refresh, { injector: this.injector }), toObservable(this.live.data, { injector: this.injector })])
       .pipe(

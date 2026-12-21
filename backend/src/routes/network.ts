@@ -116,11 +116,14 @@ export function networkRoutes(source: NetworkSource, secret: string): Router {
 
   // Live updates as server-sent events. The browser reads it with fetch, so the token stays in a header.
   router.get('/stream', anyone, (req, res) => {
-    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+    // no-transform and X-Accel-Buffering stop proxies from holding the stream back; the comment line is a heartbeat so idle timeouts do not cut it.
+    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     const send = () => res.write(`data: ${JSON.stringify(overview())}\n\n`);
+    res.write('retry: 3000\n\n');
     send();
     const stop = source.onUpdate(send);
-    req.on('close', stop);
+    const heartbeat = setInterval(() => res.write(': ping\n\n'), 15_000);
+    req.on('close', () => { clearInterval(heartbeat); stop(); });
   });
 
   return router;

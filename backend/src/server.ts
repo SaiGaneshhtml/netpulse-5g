@@ -12,11 +12,22 @@ async function main() {
   await ensureAdmin(users, config.adminUsername, config.adminPassword);
 
   const source = new Simulator({ autoFaults: config.autoFaults });
-  setInterval(() => source.tick(), TICK_MS);
+  const timer = setInterval(() => source.tick(), TICK_MS);
 
-  createApp({ jwtSecret: config.jwtSecret, users, source }).listen(config.port, config.host, () =>
-    console.log(`API listening on http://${config.host}:${config.port}`)
+  const server = createApp({ jwtSecret: config.jwtSecret, users, source, frontendUrls: config.frontendUrls, trustProxy: config.trustProxy }).listen(
+    config.port,
+    config.host,
+    () => console.log(`API listening on http://${config.host}:${config.port} (${config.production ? 'production' : 'development'})`)
   );
+
+  // Docker and Render send SIGTERM when they stop or replace the app. Close live streams so it exits at once.
+  const stop = () => {
+    clearInterval(timer);
+    server.close(() => void users.close().finally(() => process.exit(0)));
+    server.closeAllConnections();
+  };
+  process.on('SIGTERM', stop);
+  process.on('SIGINT', stop);
 }
 
 main().catch(error => {

@@ -7,7 +7,7 @@ import { Role } from '../core/models';
 import { Shell } from './shell';
 
 function setup(role: Role) {
-  const live = { state: signal('live'), data: signal(null), start: vi.fn(), stop: vi.fn() };
+  const live = { state: signal('live'), transport: signal('stream'), data: signal(null), start: vi.fn(), stop: vi.fn() };
   const auth = { user: signal({ username: 'sam', role }), role: signal(role), isGuest: signal(role === 'guest'), logout: vi.fn() };
   TestBed.configureTestingModule({
     imports: [Shell],
@@ -19,6 +19,11 @@ function setup(role: Role) {
 }
 
 describe('Shell', () => {
+  it('credits OpenStreetMap in the footer', () => {
+    const link = setup('user').el.querySelector<HTMLAnchorElement>('footer a[href*="openstreetmap.org"]');
+    expect(link?.textContent).toBe('OpenStreetMap');
+  });
+
   it('has a Help button that opens the welcome tour', () => {
     const { el, fixture } = setup('guest');
     el.querySelector<HTMLButtonElement>('.help')!.click();

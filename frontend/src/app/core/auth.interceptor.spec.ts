@@ -48,4 +48,30 @@ describe('authInterceptor', () => {
     controller.expectOne('/api/auth/login').flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(logout).not.toHaveBeenCalled();
   });
+
+  it('sends API requests to the backend address from config.js, with the token', () => {
+    window.__NETPULSE__ = { apiUrl: 'https://netpulse-api.onrender.com/' };
+    try {
+      sessionStorage.setItem('netpulse.session', JSON.stringify({ token: fakeToken(), user: { username: 'sam', role: 'user' } }));
+      const { http, controller } = setup();
+      http.get('/api/overview').subscribe();
+      http.post('/api/auth/login', {}).subscribe();
+      const request = controller.expectOne('https://netpulse-api.onrender.com/api/overview').request;
+      expect(request.headers.get('Authorization')).toMatch(/^Bearer /);
+      expect(controller.expectOne('https://netpulse-api.onrender.com/api/auth/login').request.headers.has('Authorization')).toBe(false);
+    } finally {
+      delete window.__NETPULSE__;
+    }
+  });
+
+  it('ignores an api address that is not a web address', () => {
+    window.__NETPULSE__ = { apiUrl: 'javascript:alert(1)' };
+    try {
+      const { http, controller } = setup();
+      http.get('/api/overview').subscribe();
+      controller.expectOne('/api/overview');
+    } finally {
+      delete window.__NETPULSE__;
+    }
+  });
 });

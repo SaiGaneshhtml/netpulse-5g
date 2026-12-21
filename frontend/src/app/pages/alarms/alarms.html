@@ -48,7 +48,7 @@
       <li class="card alarm enter" [class.target]="a.id === alarm()" [class.crit]="a.severity === 'critical'" [style.--i]="i">
         <div class="main">
           <div class="line"><strong>{{ a.problem }}</strong><app-status [status]="a.status" /><span class="chip">{{ a.severity === 'critical' ? 'Critical' : 'Major' }}</span></div>
-          <p class="muted small">{{ a.target }} at {{ a.site }}. Raised {{ a.raisedAt | date: 'medium' }}.
+          <p class="muted small">{{ a.targetName }} at {{ a.site }}. Raised {{ a.raisedAt | date: 'medium' }}.
             @if (a.clearedAt) { Cleared after {{ a.duration }}. } @else { Open for {{ a.duration }}. }
             @if (a.acknowledgedBy) { Acknowledged by {{ a.acknowledgedBy }}. }</p>
         </div>

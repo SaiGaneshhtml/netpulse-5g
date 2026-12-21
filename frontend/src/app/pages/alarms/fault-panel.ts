@@ -3,10 +3,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { messageOf } from '../../core/auth.service';
 import { DataService, Fault, FaultType, Hardware } from '../../core/data.service';
 
-const TYPES: { id: FaultType; name: string; hint: string; kind: 'server' | 'radio' }[] = [
+const TYPES: { id: FaultType; name: string; hint: string; kind: 'server' | 'radio' | 'site' }[] = [
   { id: 'server_overheat', name: 'Server overheats', hint: 'Temperature and CPU climb, latency rises.', kind: 'server' },
   { id: 'radio_down', name: 'Radio goes down', hint: 'A cell goes off air, so availability and throughput drop.', kind: 'radio' },
-  { id: 'high_load', name: 'High load', hint: 'Capacity use climbs and sessions start to fail.', kind: 'server' }
+  { id: 'high_load', name: 'High load', hint: 'Capacity use climbs and sessions start to fail across a whole site.', kind: 'site' }
 ];
 
 /** Admin-only. Starts a demo fault so every screen can be seen reacting at once. */
@@ -66,7 +66,10 @@ export class FaultPanel implements OnInit {
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly kind = computed(() => TYPES.find(t => t.id === this.type())!.kind);
-  protected readonly options = computed(() => (this.kind() === 'server' ? this.hardware()?.servers : this.hardware()?.radios) ?? []);
+  protected readonly options = computed(() => {
+    const h = this.hardware();
+    return (this.kind() === 'server' ? h?.servers : this.kind() === 'radio' ? h?.radios : h?.sites) ?? [];
+  });
 
   ngOnInit(): void {
     this.data.hardware().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(h => this.hardware.set(h));
@@ -81,7 +84,7 @@ export class FaultPanel implements OnInit {
   protected label(type: FaultType): string { return TYPES.find(t => t.id === type)?.name ?? type; }
   protected name(id: string): string {
     const h = this.hardware();
-    return h?.servers.find(s => s.id === id)?.name ?? h?.radios.find(r => r.id === id)?.name ?? id;
+    return h?.servers.find(s => s.id === id)?.name ?? h?.radios.find(r => r.id === id)?.name ?? h?.sites.find(s => s.id === id)?.name ?? id;
   }
 
   protected start(): void {
