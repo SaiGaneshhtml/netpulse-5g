@@ -1,12 +1,15 @@
-.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.25rem; }
+.summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
 .summary li { display: grid; padding: 0.875rem 1rem; gap: 0.125rem; color: var(--ink-2); font-weight: 600; font-size: 0.9375rem; }
 .summary .n { font-size: 2rem; line-height: 1.1; font-weight: 700; color: var(--ink); }
-.summary .crit { border-top: 3px solid var(--crit); } .summary .maj { border-top: 3px solid var(--warn); } .summary .ack { border-top: 3px solid var(--ok); }
+.summary li > span:last-child { display: inline-flex; align-items: center; gap: 0.5rem; }
+@media (max-width: 30rem) { .summary { gap: 0.5rem; } .summary li { padding-inline: 0.625rem; font-size: 0.8125rem; } .summary li > span:last-child { gap: 0.3125rem; } }
+.summary li > span:last-child::before { content: ''; width: 0.75rem; height: 0.75rem; border-radius: 4px; background: var(--crit-fill); }
+.summary .maj > span:last-child::before { background: var(--warn-fill); } .summary .ack > span:last-child::before { background: var(--ok-fill); }
+.charts { margin-bottom: 1.25rem; }
 app-fault-panel { display: block; margin-bottom: 1.25rem; }
 .controls { margin-block: 0 1rem; }
 .list { display: grid; gap: 0.625rem; }
-.alarm { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.875rem 1rem; flex-wrap: wrap; border-left: 4px solid var(--warn); }
-.alarm.crit { border-left-color: var(--crit); }
+.alarm { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.875rem 1rem; flex-wrap: wrap; }
 .alarm.target { outline: 2px solid var(--accent); outline-offset: 2px; animation: flash 1800ms ease-out; }
 .line { display: flex; align-items: center; gap: 0.625rem; flex-wrap: wrap; margin-bottom: 0.25rem; }
 .skeleton { min-height: 4.5rem; background: linear-gradient(90deg, var(--surface-2), var(--surface), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }

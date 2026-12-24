@@ -1,0 +1,45 @@
+:host { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(180deg, var(--sky-1), var(--sky-2) 78%); transition: --sky-1 1.5s, --sky-2 1.5s; }
+
+/* Sun and moon share one path: --x is the time, --low is how close to the horizon */
+.body { position: absolute; left: calc(8% + 84% * var(--x)); top: calc(var(--peak, 8%) + var(--fall, 46%) * var(--low)); width: 5.5rem; height: 5.5rem; margin-left: -2.75rem; border-radius: 50%; transition: left 2s linear, top 2s linear, opacity 1s; }
+.sun { background: var(--sun); }
+.sun::before, .sun::after { content: ''; position: absolute; inset: -1.25rem; border-radius: 50%; background: var(--sun); opacity: 0.28; animation: glow 5s ease-in-out infinite; }
+.sun::after { inset: -2.75rem; opacity: 0.14; animation-delay: -2.5s; }
+.moon { box-shadow: 0 0 3.5rem 0.5rem rgb(214 224 255 / 0.3); }
+.moon svg { display: block; width: 100%; transform: rotate(18deg); }
+.moon circle { fill: #ffffff; opacity: 0.1; }
+.moon path { fill: #e8ebf7; }
+@keyframes glow { 50% { transform: scale(1.09); } }
+
+.stars { position: absolute; inset: 0 0 30%; background: radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1.5px 1.5px at 62% 70%, #fff, transparent), radial-gradient(1px 1px at 85% 20%, #fff, transparent), radial-gradient(1px 1px at 40% 88%, #fff, transparent); background-size: 190px 130px; animation: twinkle 4s ease-in-out infinite; }
+.stars.two { background-size: 270px 170px; background-position: 90px 40px; animation-delay: -2s; }
+@keyframes twinkle { 50% { opacity: 0.35; } }
+.comet { position: absolute; top: 12%; left: 30%; width: 7rem; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #fff); rotate: 24deg; opacity: 0; animation: shoot 11s 3s ease-in infinite; }
+@keyframes shoot { 0% { transform: translateX(-6rem); opacity: 0; } 2% { opacity: 1; } 7%, 100% { transform: translateX(26rem); opacity: 0; } }
+
+.cloud { position: absolute; overflow: visible; opacity: 0.8; fill: var(--cloud); animation: drift linear infinite; }
+.c1 { top: 8%; width: 11rem; animation-duration: 80s; animation-delay: -22s; }
+.c2 { top: 30%; width: 7rem; animation-duration: 110s; animation-delay: -70s; opacity: 0.65; }
+.c3 { top: 5%; width: 8rem; animation-duration: 95s; animation-delay: -78s; }
+.c4 { top: 40%; width: 9rem; animation-duration: 120s; animation-delay: -20s; opacity: 0.55; }
+.c5 { top: 14%; width: 14rem; animation-duration: 100s; animation-delay: -52s; }
+.c6 { top: 34%; width: 11rem; animation-duration: 90s; animation-delay: -5s; opacity: 0.6; }
+.c7 { top: 2%; width: 13rem; animation-duration: 130s; animation-delay: -40s; }
+@keyframes drift { from { left: -15rem; } to { left: 100%; } }
+
+/* Weather: a grey veil that thickens with the trouble, and rain for a storm */
+.gloom { position: absolute; inset: 0; background: linear-gradient(180deg, var(--gloom), transparent 95%); opacity: 0; transition: opacity 1.5s; }
+:host(.warning) .gloom { opacity: 0.45; } :host(.critical) .gloom { opacity: 0.9; }
+:host(.warning) .body { opacity: 0.75; } :host(.critical) .body { opacity: 0.35; }
+:host(.critical) .cloud { fill: var(--cloud-dark); }
+.rain { position: absolute; inset: -40% 0 0; opacity: 0.4; rotate: 8deg; scale: 1.2; background: linear-gradient(transparent 0 55%, var(--rain) 55% 100%) 0 0 / 1.5px 26px no-repeat; background: repeating-linear-gradient(90deg, var(--rain) 0 1.5px, transparent 1.5px 23px); mask: linear-gradient(#000 0 45%, transparent 45%) 0 0 / 100% 34px, linear-gradient(#000, #000); mask-composite: intersect; animation: pour 380ms linear infinite; }
+@keyframes pour { to { mask-position: 0 34px, 0 0; } }
+
+.hills { position: absolute; inset: auto 0 0; width: 100%; height: var(--hill, 7rem); }
+.far { fill: var(--hill-1); } .near { fill: var(--hill-2); }
+
+@media (max-width: 47.99rem) {
+  /* On a phone the only free sky is on the right, beside the numbers. */
+  .body { left: calc(76% + 12% * var(--x)); top: calc(30% + 16% * var(--low)); width: 3.5rem; height: 3.5rem; margin-left: -1.75rem; }
+  .sun::before { inset: -0.75rem; } .sun::after { inset: -1.5rem; }
+}

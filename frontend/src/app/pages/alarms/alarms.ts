@@ -2,20 +2,24 @@ import { DatePipe } from '@angular/common';
 import { Component, Injector, DestroyRef, OnInit, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, combineLatest, of, switchMap } from 'rxjs';
+import { catchError, combineLatest, forkJoin, of, switchMap, timer } from 'rxjs';
 import { AuthService, messageOf } from '../../core/auth.service';
 import { DataService } from '../../core/data.service';
 import { LiveService } from '../../core/live.service';
 import { Alarm, Status } from '../../core/models';
+import { byHalfHour, byKind, bySite, recent } from '../../core/alarm-stats';
+import { siteName } from '../../core/sites';
+import { Bars } from '../../ui/charts/bars';
+import { ChartCard } from '../../ui/charts/chart-card';
+import { Donut } from '../../ui/charts/donut';
+import { Ranks } from '../../ui/charts/ranks';
 import { Count } from '../../ui/count';
 import { StatusLabel } from '../../ui/status-label';
 import { FaultPanel } from './fault-panel';
 
-const SITE_NAMES: Record<string, string> = { 'site-1': 'Demo North', 'site-2': 'Demo East', 'site-3': 'Demo Central', 'site-4': 'Demo South', 'site-5': 'Demo West' };
-
 @Component({
   selector: 'app-alarms',
-  imports: [DatePipe, RouterLink, Count, StatusLabel, FaultPanel],
+  imports: [DatePipe, RouterLink, Bars, ChartCard, Count, Donut, Ranks, StatusLabel, FaultPanel],
   styleUrl: './alarms.css',
   templateUrl: './alarms.html'
 })
@@ -33,6 +37,8 @@ export class Alarms implements OnInit {
   protected readonly tab = signal<'active' | 'history'>('active');
   protected readonly severity = signal<'all' | 'critical' | 'major'>('all');
   protected readonly alarms = signal<Alarm[]>([]);
+  /** Open and cleared alarms together, for the charts. */
+  private readonly everything = signal<Alarm[] | null>(null);
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
   protected readonly error = signal('');
@@ -50,7 +56,7 @@ export class Alarms implements OnInit {
     return this.alarms()
       .filter(a => this.severity() === 'all' || a.severity === this.severity())
       .sort((a, b) => b.raisedAt.localeCompare(a.raisedAt))
-      .map(a => ({ ...a, site: SITE_NAMES[a.siteId] ?? a.siteId, targetName: this.names().get(a.target) ?? a.target, status: (a.severity === 'critical' ? 'critical' : 'warning') as Status,
+      .map(a => ({ ...a, site: siteName(a.siteId), targetName: this.names().get(a.target) ?? a.target, status: (a.severity === 'critical' ? 'critical' : 'warning') as Status,
         duration: this.age(a.raisedAt, a.clearedAt ?? (now ? new Date(now).toISOString() : a.raisedAt)) }));
   });
   protected readonly counts = computed(() => ({
@@ -58,6 +64,21 @@ export class Alarms implements OnInit {
     major: this.alarms().filter(a => a.severity === 'major').length,
     acknowledged: this.alarms().filter(a => a.acknowledgedBy).length
   }));
+
+  protected readonly charts = computed(() => {
+    const all = this.everything();
+    if (!all) return null;
+    const now = Date.parse(this.live.data()?.time ?? '') || Date.now();
+    const last = recent(all, now, 6);
+    const times = byHalfHour(last, now), kinds = byKind(last), sites = bySite(last);
+    return {
+      total: last.length, times, kinds, sites,
+      timeTable: { head: ['Half hour from', 'Critical', 'Major'], rows: times.map(t => [t.label, ...t.values]) },
+      kindTable: { head: ['Cause', 'Alarms'], rows: kinds.map(k => [k.name, k.value]) },
+      siteTable: { head: ['Site', 'Alarms'], rows: sites.map(s => [s.name, s.value]) }
+    };
+  });
+  protected readonly severities = [{ name: 'Critical', color: 'var(--crit-fill)' }, { name: 'Major', color: 'var(--warn-fill)' }];
 
   constructor() {
     // A deep link from Overview may point at a cleared alarm, so look in history when it is not active.
@@ -72,6 +93,9 @@ export class Alarms implements OnInit {
       next: h => this.names.set(new Map([...h.sites, ...h.servers, ...h.radios].map(x => [x.id, x.name] as [string, string]))),
       error: () => undefined
     });
+    timer(0, 15000)
+      .pipe(switchMap(() => forkJoin([this.data.alarms('active'), this.data.alarms('history')]).pipe(catchError(() => of(null)))), takeUntilDestroyed(this.destroyRef))
+      .subscribe(lists => { if (lists) this.everything.set(lists.flat()); });
     // Refetch when the tab changes, after an action, and on every live update (every 5 seconds).
     combineLatest([toObservable(this.tab, { injector: this.injector }), toObservable(this.refresh, { injector: this.injector }), toObservable(this.live.data, { injector: this.injector })])
       .pipe(

@@ -20,6 +20,20 @@
   <li class="card enter ack" style="--i: 2"><span class="n"><app-count [value]="counts().acknowledged" /></span><span>Acknowledged</span></li>
 </ul>
 
+@if (charts(); as c) {
+  <div class="board charts">
+    <app-chart-card class="w5" title="When alarms were raised" note="Every half hour, over the last 6 hours." [table]="c.timeTable">
+      <app-bars [rows]="c.times" [series]="severities" [stacked]="true" [every]="3" name="Alarms by half hour" [height]="12" />
+    </app-chart-card>
+    <app-chart-card class="w4" title="What caused them" [note]="c.total + (c.total === 1 ? ' alarm' : ' alarms') + ' in the last 6 hours.'" [table]="c.kindTable">
+      @if (c.total) { <app-donut [slices]="c.kinds" [pie]="true" name="Alarms by cause" /> } @else { <p class="muted">Nothing. The network has been calm.</p> }
+    </app-chart-card>
+    <app-chart-card class="w3" title="Which sites had most" note="Last 6 hours." [table]="c.siteTable">
+      <app-ranks [items]="c.sites" />
+    </app-chart-card>
+  </div>
+}
+
 @if (auth.role() === 'admin') {
   <app-fault-panel (changed)="reload()" />
 }

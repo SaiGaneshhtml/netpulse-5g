@@ -15,6 +15,11 @@ import { Brand } from '../ui/brand';
     <header class="top">
       <div class="page row">
         <app-brand />
+        <nav class="nav" aria-label="Main">
+          @for (item of items; track item.path) {
+            <a [routerLink]="item.path" routerLinkActive="current" #link="routerLinkActive" [attr.aria-current]="link.isActive ? 'page' : null">{{ item.name }}</a>
+          }
+        </nav>
 
         <div class="who">
           <span class="conn" [class]="live.state()" role="status">
@@ -31,12 +36,6 @@ import { Brand } from '../ui/brand';
           <button type="button" class="btn btn-quiet" (click)="leave()">{{ auth.isGuest() ? 'Leave demo' : 'Sign out' }}</button>
         </div>
       </div>
-
-      <nav class="page nav" aria-label="Main">
-        @for (item of items; track item.path) {
-          <a [routerLink]="item.path" routerLinkActive="current" #link="routerLinkActive" [attr.aria-current]="link.isActive ? 'page' : null">{{ item.name }}</a>
-        }
-      </nav>
     </header>
 
     @if (auth.isGuest()) {

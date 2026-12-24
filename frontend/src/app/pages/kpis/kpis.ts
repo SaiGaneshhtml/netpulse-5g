@@ -8,17 +8,22 @@ import { AuthService } from '../../core/auth.service';
 import { DataService } from '../../core/data.service';
 import { kpiStatus, kpiText } from '../../core/kpi';
 import { HistoryPoint, KpiInfo } from '../../core/models';
+import { SITES as PLACES, historyBySite, latestOf, siteShort, valuesOf } from '../../core/sites';
+import { ChartCard } from '../../ui/charts/chart-card';
+import { Ranks } from '../../ui/charts/ranks';
+import { Series, Slice, TableData, format } from '../../ui/charts/scale';
+import { Trend } from '../../ui/charts/trend';
 import { Count } from '../../ui/count';
 import { LineChart } from '../../ui/line-chart';
 import { Sparkline } from '../../ui/sparkline';
 import { StatusLabel } from '../../ui/status-label';
 
-const SITES = [['all', 'All sites'], ['site-1', 'Demo North'], ['site-2', 'Demo East'], ['site-3', 'Demo Central'], ['site-4', 'Demo South'], ['site-5', 'Demo West']];
+const SITES = [['all', 'All sites'], ...PLACES.map(p => [p.id, p.name])];
 const RANGES = [[15, '15 min'], [60, '1 hour'], [360, '6 hours']] as const;
 
 @Component({
   selector: 'app-kpis',
-  imports: [DecimalPipe, RouterLink, Count, LineChart, Sparkline, StatusLabel],
+  imports: [DecimalPipe, RouterLink, ChartCard, Count, LineChart, Ranks, Sparkline, StatusLabel, Trend],
   styleUrl: './kpis.css',
   templateUrl: './kpis.html'
 })
@@ -40,6 +45,7 @@ export class Kpis implements OnInit {
   protected readonly group = signal('All');
   protected readonly catalog = signal<KpiInfo[]>([]);
   protected readonly points = signal<HistoryPoint[]>([]);
+  private readonly places = signal<HistoryPoint[][]>([]);
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
   protected readonly downloading = signal(false);
@@ -54,6 +60,23 @@ export class Kpis implements OnInit {
     return info ? this.build(info) : null;
   });
 
+  /** The chosen KPI at every site: a line each, and a ranking of the newest values. */
+  protected readonly compare = computed(() => {
+    const info = this.catalog().find(k => k.id === this.selectedId());
+    const lists = this.places();
+    if (!info || !lists.length) return null;
+    const digits = info.unit === '%' ? 2 : info.unit === 'ms' ? 1 : 0;
+    const series: Series[] = PLACES.map((p, i) => ({ name: siteShort(p.id), color: p.color, values: valuesOf(lists[i] ?? [], info.id) }));
+    const now: Slice[] = PLACES.map((p, i) => ({ name: siteShort(p.id), color: p.color, value: latestOf(lists[i] ?? [], info.id) ?? 0 }));
+    const times = lists[0].map(p => p.time);
+    const every = Math.max(1, Math.ceil(times.length / 12));
+    const table: TableData = {
+      head: ['Time', ...series.map(s => s.name)],
+      rows: times.flatMap((t, i) => ((times.length - 1 - i) % every ? [] : [[new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }), ...series.map(s => (s.values[i] === null ? '-' : format(s.values[i]!, digits)))]]))
+    };
+    return { info, digits, series, now, times, table, ranks: { head: ['Site', info.unit], rows: now.map(n => [n.name, format(n.value, digits)]) } };
+  });
+
   constructor() {
     // Group chips follow the KPI that was picked, so a link from Overview never lands on a hidden card.
     effect(() => {
@@ -63,6 +86,7 @@ export class Kpis implements OnInit {
   }
 
   ngOnInit(): void {
+    this.watchSites();
     this.api.catalog().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: c => this.catalog.set(c), error: () => this.failed.set(true) });
     combineLatest([toObservable(this.site, { injector: this.injector }), toObservable(this.minutes, { injector: this.injector })])
       .pipe(
@@ -76,6 +100,16 @@ export class Kpis implements OnInit {
         if (!this.scrolled && this.kpi()) { this.scrolled = true; setTimeout(() => document.getElementById('spotlight')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 150); }
         if (points) { this.points.set(points); this.failed.set(false); } else if (!this.points().length) this.failed.set(true);
       });
+  }
+
+  /** Site lines need five requests, so they refresh a little slower than the big chart. */
+  private watchSites(): void {
+    toObservable(this.minutes, { injector: this.injector })
+      .pipe(
+        switchMap(minutes => timer(0, 15000).pipe(switchMap(() => historyBySite(this.api, minutes).pipe(catchError(() => of(null)))))),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(lists => { if (lists) this.places.set(lists); });
   }
 
   private build(info: KpiInfo) {

@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
     </a>
   `,
   styles: `
-    .brand { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; font-weight: 700; font-size: 1.0625rem; color: var(--ink); text-decoration: none; }
+    .brand { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; min-height: 2.75rem; font-weight: 700; font-size: 1.0625rem; color: var(--ink); text-decoration: none; }
   `
 })
 export class Brand {}

@@ -15,6 +15,20 @@
     <li class="card enter" [class.hot]="totals().attention" style="--i: 3"><span class="n"><app-count [value]="totals().attention" /></span><span>Need attention</span></li>
   </ul>
 
+  @if (charts(); as c) {
+    <div class="board charts">
+      <app-chart-card class="w4" title="Equipment health" note="Servers and radios together." [table]="c.healthTable">
+        <app-donut [slices]="c.health" label="devices" name="Equipment health" />
+      </app-chart-card>
+      <app-chart-card class="w4" title="How busy the servers are" note="Processor and memory in use." [table]="c.loadTable">
+        <app-bars [rows]="c.load" [series]="loadSeries" unit="%" name="Server load" [height]="11" />
+      </app-chart-card>
+      <app-chart-card class="w4" title="How hot they run" note="Above 85 °C a server raises an alarm." [table]="c.heatTable">
+        <app-bars [rows]="c.heat" [series]="heatSeries" unit="°C" [limit]="heatLimit" name="Server temperature" [height]="11" />
+      </app-chart-card>
+    </div>
+  }
+
   <section class="card mapcard" aria-labelledby="map-title">
     <div class="map-head">
       <h2 id="map-title">Site map</h2>

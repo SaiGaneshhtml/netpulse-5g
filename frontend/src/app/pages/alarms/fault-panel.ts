@@ -13,7 +13,7 @@ const TYPES: { id: FaultType; name: string; hint: string; kind: 'server' | 'radi
 @Component({
   selector: 'app-fault-panel',
   styles: `
-    .panel { display: grid; gap: 1rem; padding: 1.25rem; border-left: 3px solid var(--warn); }
+    .panel { display: grid; gap: 1rem; padding: 1.25rem; }
     .types { display: grid; gap: 0.5rem; }
     .type { text-align: left; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: pointer; display: grid; transition: border-color 180ms, background-color 180ms; }
     .type:hover { border-color: var(--accent); }

@@ -1,7 +1,7 @@
 import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 
 /** Shows a number and glides to each new value. The first value appears at once. */
-@Component({ selector: 'app-count', template: `{{ text() }}`, styles: `:host { font-variant-numeric: tabular-nums; }` })
+@Component({ selector: 'app-count', template: `{{ text() }}` })
 export class Count {
   readonly value = input<number | null>(null);
   readonly digits = input(0);
@@ -26,8 +26,7 @@ export class Count {
   private moveTo(target: number | null): void {
     cancelAnimationFrame(this.frame);
     const from = this.shown();
-    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!this.started || from === null || target === null || reduce || typeof requestAnimationFrame !== 'function') {
+    if (!this.started || from === null || target === null || typeof requestAnimationFrame !== 'function') {
       this.started = true;
       this.shown.set(target);
       return;

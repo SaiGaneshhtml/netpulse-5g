@@ -7,6 +7,9 @@ import { AuthService, messageOf } from '../../core/auth.service';
 import { DataService, Hardware } from '../../core/data.service';
 import { LiveService } from '../../core/live.service';
 import { Radio, Server, Status } from '../../core/models';
+import { Bars } from '../../ui/charts/bars';
+import { ChartCard } from '../../ui/charts/chart-card';
+import { Donut } from '../../ui/charts/donut';
 import { Count } from '../../ui/count';
 import { MapNode, SiteMap } from '../../ui/site-map';
 import { StatusLabel } from '../../ui/status-label';
@@ -15,7 +18,7 @@ const worst = (list: Status[]): Status => (list.includes('critical') ? 'critical
 
 @Component({
   selector: 'app-inventory',
-  imports: [DatePipe, DecimalPipe, Count, SiteMap, StatusLabel],
+  imports: [DatePipe, DecimalPipe, Bars, ChartCard, Count, Donut, SiteMap, StatusLabel],
   styleUrl: './inventory.css',
   templateUrl: './inventory.html'
 })
@@ -65,6 +68,27 @@ export class Inventory implements OnInit {
   protected readonly totals = computed(() => {
     const h = this.hardware();
     return { servers: h?.servers.length ?? 0, radios: h?.radios.length ?? 0, attention: [...(h?.servers ?? []), ...(h?.radios ?? [])].filter(d => d.status !== 'healthy').length };
+  });
+
+  protected readonly loadSeries = [{ name: 'Processor', color: 'var(--s1)' }, { name: 'Memory', color: 'var(--s3)' }];
+  protected readonly heatSeries = [{ name: 'Temperature', color: 'var(--s2)' }];
+  protected readonly heatLimit = { name: 'Critical', value: 85 };
+  /** The same readings as the cards below, side by side so the odd one out stands out. */
+  protected readonly charts = computed(() => {
+    const h = this.hardware();
+    if (!h) return null;
+    const short = (s: Server) => s.name.replace('demo-', '').replace('edge-', '').replace('core-', 'core ');
+    const devices = [...h.servers, ...h.radios];
+    const count = (status: Status) => devices.filter(d => d.status === status).length;
+    const health = [{ name: 'Healthy', color: 'var(--ok-fill)', value: count('healthy') }, { name: 'Warning', color: 'var(--warn-fill)', value: count('warning') }, { name: 'Critical', color: 'var(--crit-fill)', value: count('critical') }];
+    return {
+      health,
+      load: h.servers.map(s => ({ label: short(s), title: s.name, values: [s.cpu, s.memory] })),
+      heat: h.servers.map(s => ({ label: short(s), title: s.name, values: [s.temperature] })),
+      healthTable: { head: ['State', 'Devices'], rows: health.map(x => [x.name, x.value]) },
+      loadTable: { head: ['Server', 'Processor %', 'Memory %'], rows: h.servers.map(s => [s.name, s.cpu, s.memory]) },
+      heatTable: { head: ['Server', 'Temperature in °C'], rows: h.servers.map(s => [s.name, s.temperature]) }
+    };
   });
 
   ngOnInit(): void {

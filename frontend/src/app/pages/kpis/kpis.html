@@ -40,7 +40,7 @@
     </div>
     <p class="big"><app-count [value]="s.now" [digits]="s.digits" /> <span class="unit muted">{{ s.info.unit }}</span>
       @if (s.change !== null) {
-        <span class="delta" [class.up]="s.change > 0" [class.down]="s.change < 0">{{ s.change > 0 ? 'Up' : s.change < 0 ? 'Down' : 'Flat' }} {{ s.change < 0 ? -s.change : s.change | number: '1.0-2' }}% in this range</span>
+        <span class="delta" [class.up]="s.change > 0" [class.down]="s.change < 0">{{ s.change > 0 ? 'Up' : s.change < 0 ? 'Down' : 'Flat' }} {{ (s.change < 0 ? -s.change : s.change) | number: '1.0-2' }}% in this range</span>
       }
     </p>
     <app-line-chart [points]="s.series" [unit]="s.info.unit" [digits]="s.digits" [warning]="s.info.warning" [critical]="s.info.critical" [name]="s.info.name" [height]="13" />
@@ -52,6 +52,17 @@
     <p>{{ s.info.explanation }}</p>
     <p class="muted small">{{ limitText(s.info) }}</p>
   </section>
+
+  @if (compare(); as c) {
+    <div class="board">
+      <app-chart-card class="w8" [title]="c.info.name + ' at every site'" note="Five sites on one scale. Click a name to hide or show its line." [table]="c.table">
+        <app-trend [series]="c.series" [times]="c.times" [unit]="c.info.unit" [digits]="c.digits" [name]="c.info.name + ' by site'" [height]="15" [focus]="true" />
+      </app-chart-card>
+      <app-chart-card class="w4" title="Right now" note="Highest first." [table]="c.ranks">
+        <app-ranks [items]="c.now" [unit]="c.info.unit" [digits]="c.digits" />
+      </app-chart-card>
+    </div>
+  }
 
   <div class="filters segmented" role="group" aria-label="KPI group">
     @for (g of groups(); track g) { <button type="button" [attr.aria-pressed]="group() === g" (click)="group.set(g)">{{ g }}</button> }

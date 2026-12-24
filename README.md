@@ -12,10 +12,10 @@ A 5G core is made of many network functions, each producing its own counters and
 
 Today it runs on a **simulator** (5 sites, 6 servers, 5 radio units, 13 KPIs). Everything on screen is labelled **Demo**. Real data from Open5GS is planned for step 5.
 
-- **Overview:** one banner says if the network is fine. Site cards, key KPIs with small trends, and the latest alarms. Click any tile to open its full graph.
-- **KPIs:** 13 common 5G measures. Pick one for a big chart with warning and critical limits. Switch site and time range (15 min, 1 h, 6 h).
-- **Alarms:** active and history, with counts. Admins acknowledge alarms and start demo faults.
-- **Inventory:** a street map of the sites, with each server's CPU, memory and temperature.
+- **Overview:** the sky tells you how the network is. Clear is healthy, clouds are a warning, and it rains when a site is down, with a storm over the tower that has the problem. The light follows your own date and time: the sun crosses by day, the moon by night in its real phase, and the whole app switches to night colours after sunset. Below it: key KPIs, eight charts of the last hour and the latest alarms.
+- **KPIs:** 13 common 5G measures. Pick one for a big chart with warning and critical limits, then compare the five sites line by line. Switch site and time range (15 min, 1 h, 6 h).
+- **Alarms:** active and history, with charts of when, why and where they happened. Admins acknowledge alarms and start demo faults.
+- **Inventory:** equipment health, server load and temperature charts, and a street map of the sites.
 - **Demo faults:** one fault (server overheats, radio goes down, high load) changes KPIs, hardware and alarms together, so you can watch cause and effect.
 - **New visitors:** a welcome tour, a Help button and a Guide page that explains every KPI in plain words.
 
@@ -23,9 +23,9 @@ Today it runs on a **simulator** (5 sites, 6 servers, 5 radio units, 13 KPIs). E
 
 | | |
 |---|---|
-| ![Start page](docs/screenshots/landing.png) | ![Overview with two faults](docs/screenshots/overview.png) |
-| ![A KPI in detail](docs/screenshots/kpis.png) | ![Alarms and the fault simulator](docs/screenshots/alarms-admin.png) |
-| ![Street map and servers](docs/screenshots/inventory.png) | ![Welcome tour](docs/screenshots/tour.png) |
+| ![Start page](docs/screenshots/landing.png) | ![Overview on a clear day](docs/screenshots/overview.png) |
+| ![Charts of the last hour](docs/screenshots/charts.png) | ![A storm over the site that is down, at night](docs/screenshots/night-storm.png) |
+| ![A KPI in detail](docs/screenshots/kpis.png) | ![Alarm charts and the fault simulator](docs/screenshots/alarms-admin.png) |
 
 On a phone:
 
@@ -84,6 +84,24 @@ flowchart LR
 - **Live updates** use server-sent events. If a proxy holds the stream back, the app falls back to asking for the overview every 5 seconds.
 - **Accounts** (hashed passwords) and preferences live in MongoDB. Alarms and history live in memory and reset on restart.
 
+## Charts
+
+Every chart is a small Angular component drawn with SVG and CSS, with no chart library. They live in [`frontend/src/app/ui/charts`](frontend/src/app/ui/charts).
+
+| Chart | Where | Question it answers |
+|---|---|---|
+| Double line | Overview | How much data is moving, down and up? |
+| Triple line | Overview | Can phones reach a tower, register and start data? |
+| Five lines | KPIs | How does one KPI compare across the sites? |
+| Stacked area | Overview | How did the number of devices change? |
+| Ring and pie | Overview, Alarms, Inventory | Where are the devices? What caused the alarms? |
+| Columns, grouped and stacked | Overview, Alarms, Inventory | Which site or server is busiest? When were alarms raised? |
+| Ranked bars | KPIs, Alarms | Who is highest right now? |
+| Dials | Overview | How full is the radio? |
+| Heat grid | Overview | Where and when was it slow? |
+
+Point at a chart, or use the arrow keys on a line chart, to read exact values. The "Numbers" button shows most charts as a table. A site keeps its colour on every chart, and the colours were checked for colour-blind readers.
+
 ## Roles
 
 | | Guest | User | Admin |
@@ -135,7 +153,7 @@ Every variable has an example file: [`.env.example`](.env.example) (Docker Compo
 
 ```bash
 cd backend && npm test                     # 27 tests: auth and roles, faults to KPIs, hardware and alarms, CSV export, security
-cd frontend && npm test -- --watch=false   # 84 tests: services, guards, live updates and fallback, pages
+cd frontend && npm test -- --watch=false   # 93 tests: services, guards, live updates and fallback, charts, pages
 ```
 
 GitHub Actions runs both on every push, builds the website, and starts the whole Docker Compose stack to check it answers ([ci.yml](.github/workflows/ci.yml)).
@@ -157,6 +175,7 @@ Website on Netlify, API on Render, database on MongoDB Atlas: follow [DEPLOY.md]
 | 2026-12-18 | Inventory map: real street map (OpenStreetMap through Leaflet) with the demo sites placed in one city. Tests: 76 frontend tests, and the automatic-fault backend test now uses a fixed random sequence |
 | 2026-12-21 | Step 4: Docker Compose (website, API and MongoDB), `.env.example` files, no default admin password, GitHub Actions, 27 backend tests and 84 frontend tests |
 | 2026-12-21 | Deploy prep: production mode, helmet, CORS limited to the website address, rate limits, `/api/health`, `netlify.toml`, `render.yaml`, `DEPLOY.md`, API address from the environment, live-update fallback to polling |
+| 2026-12-24 | Redesign: a sky that shows the network's health, charts on every data page, sun, moon and day or night colours that follow the visitor's clock |
 
 ## Roadmap
 
@@ -171,4 +190,5 @@ Website on Netlify, API on Render, database on MongoDB Atlas: follow [DEPLOY.md]
 ## Credits
 
 - Map data &copy; [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, shown with [Leaflet](https://leafletjs.com/).
+- Font: [Red Hat Display](https://github.com/RedHatOfficial/RedHatFont), SIL Open Font License.
 - Built with Angular, Express, MongoDB, nginx and Docker.

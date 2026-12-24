@@ -19,7 +19,7 @@ const LABELS: Record<Status, string> = { healthy: 'Healthy', warning: 'Warning',
     </span>
   `,
   styles: `
-    .status { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.875rem; font-weight: 600; }
+    .status { display: inline-flex; align-items: center; gap: var(--status-gap, 0.375rem); font-size: var(--status-size, 0.875rem); font-weight: 600; }
     .healthy svg { color: var(--ok); }
     .warning svg { color: var(--warn); }
     .critical svg { color: var(--crit); }

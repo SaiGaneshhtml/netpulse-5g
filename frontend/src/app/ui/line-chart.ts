@@ -22,7 +22,7 @@ export interface ChartPoint { time: string; value: number | null }
         @if (area(); as a) { <path [attr.d]="a" fill="url(#fill)" class="area" /> }
         @if (line(); as d) { <path [attr.d]="d" class="line" fill="none" vector-effect="non-scaling-stroke" /> }
       </svg>
-      @for (l of limits(); track l.name) { <span class="limit-label" [class]="l.name" [style.top.%]="l.y * 2.5">{{ l.name }} {{ l.text }}</span> }
+      @for (l of limits(); track l.name) { <span class="limit-label" [class]="l.name + (l.below ? ' below' : '')" [style.top.%]="l.y * 2.5">{{ l.name }} {{ l.text }}</span> }
       @if (cursor(); as c) {
         <span class="cursor" [style.left.%]="c.x"></span>
         <span class="dot" [style.left.%]="c.x" [style.top.%]="c.y * 2.5"></span>
@@ -43,6 +43,7 @@ export interface ChartPoint { time: string; value: number | null }
         .limit { stroke-width: 1.25; stroke-dasharray: 4 4; }
     .limit.warning { stroke: var(--warn); } .limit.critical { stroke: var(--crit); }
     .limit-label { position: absolute; right: 0; transform: translateY(-110%); font-size: 0.75rem; font-weight: 600; padding: 0 0.25rem; background: var(--surface); border-radius: 4px; pointer-events: none; }
+    .limit-label.below { transform: translateY(10%); }
     .limit-label.warning { color: var(--warn); } .limit-label.critical { color: var(--crit); }
     .cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink-2); opacity: 0.5; pointer-events: none; }
     .dot { position: absolute; width: 0.75rem; height: 0.75rem; margin: -0.375rem 0 0 -0.375rem; border-radius: 50%; background: var(--chart); border: 2px solid var(--surface); pointer-events: none; }
@@ -84,7 +85,9 @@ export class LineChart {
   protected readonly limits = computed(() =>
     ([['warning', this.warning()], ['critical', this.critical()]] as const)
       .filter((l): l is readonly ['warning' | 'critical', number] => l[1] !== null && l[1] >= this.range().min && l[1] <= this.range().max)
-      .map(([name, v]) => ({ name, y: this.y(v), text: v.toLocaleString() + (this.unit() === '%' ? '%' : '') })));
+      .map(([name, v]) => ({ name, y: this.y(v), text: v.toLocaleString() + (this.unit() === '%' ? '%' : '') }))
+      // Two limits close together: the lower one gets its name under the line.
+      .map((l, _, all) => ({ ...l, below: all.some(o => o.y < l.y && l.y - o.y < 6) })));
   protected readonly first = computed(() => this.points()[0]?.time);
   protected readonly last = computed(() => this.points().at(-1)?.time);
   protected readonly cursor = computed(() => {

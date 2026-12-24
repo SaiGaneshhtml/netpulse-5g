@@ -1,0 +1,34 @@
+.scene { --peak: 9%; --fall: 4%; --hill: 9rem; position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; min-height: min(100svh, 56rem); color: var(--ink); }
+.bar { display: flex; align-items: center; justify-content: space-between; min-height: 4.5rem; }
+.hero { display: grid; gap: 2rem; align-items: center; padding-block: 1.5rem 2rem; }
+.copy { display: grid; gap: 1.25rem; justify-items: start; }
+h1 { font-size: 2.75rem; line-height: 1.02; max-width: 11em; }
+.lead { font-size: 1.1875rem; line-height: 1.45; font-weight: 600; max-width: 27em; }
+.calm { font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.actions .btn { min-height: 3.25rem; padding-inline: 1.75rem; font-size: 1.0625rem; font-weight: 700; }
+.actions .btn-secondary { border-color: transparent; }
+.preview { display: none; }
+.towers { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; justify-items: center; padding-bottom: 1rem; }
+.towers app-tower { width: 4rem; height: 5.5rem; }
+.towers app-tower:nth-child(even) { translate: 0 1rem; }
+
+.how { padding-block: 3.5rem 1.5rem; }
+.how ol { counter-reset: step; display: grid; gap: 1.5rem 2.5rem; margin-top: 1.25rem; }
+.how li { counter-increment: step; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.875rem; }
+.how li::before { content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--solid); color: var(--solid-ink); font-weight: 800; }
+.how h3 { align-self: center; min-height: 2.25rem; display: grid; align-items: center; }
+.how li p { grid-column: 2; }
+.more { max-width: 46rem; padding-bottom: 3rem; }
+
+@media (min-width: 56rem) {
+  .hero { grid-template-columns: 1.1fr 1fr; gap: 3rem; padding-block: 1rem; }
+  h1 { font-size: 4.25rem; }
+  .preview { position: relative; display: block; height: 25rem; }
+  .pv { position: absolute; padding: 1.125rem 1.25rem; }
+  .one { top: 0; left: 0; width: 82%; }
+  .two { right: 0; bottom: 0; width: 72%; box-shadow: var(--shadow-lift); }
+  .towers app-tower { width: 6.5rem; height: 8.5rem; }
+  .how ol { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 56rem) and (max-height: 760px) { h1 { font-size: 3.5rem; } .preview { height: 24rem; } .towers app-tower { width: 5rem; height: 6.5rem; } }

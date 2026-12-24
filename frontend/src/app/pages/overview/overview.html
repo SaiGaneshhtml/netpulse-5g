@@ -1,89 +1,113 @@
 @if (data(); as d) {
 <div class="page-enter">
-  <header class="hero" [class]="overall()">
-    <svg class="radar" viewBox="0 0 200 200" aria-hidden="true">
-      <circle cx="100" cy="100" r="30" /><circle cx="100" cy="100" r="60" /><circle cx="100" cy="100" r="90" />
-      <circle cx="100" cy="100" r="6" class="core" /><circle cx="100" cy="100" r="6" class="ping" /><circle cx="100" cy="100" r="6" class="ping late" />
-    </svg>
+  <header class="hero">
+    <app-sky [mood]="overall()" />
     <div class="hero-text">
-      <p class="hero-meta"><span class="chip">{{ d.label }} data</span><span class="small">Updated {{ d.time | date: 'mediumTime' }}. Refreshes every 5 seconds.</span></p>
       <h1>{{ headline() }}</h1>
+      <p class="hero-meta"><span class="chip">{{ d.label }} data</span><span>{{ d.time | date: 'EEE d MMM' }}, {{ d.time | date: 'mediumTime' }}</span></p>
     </div>
     <dl class="hero-stats">
-      <div><dt>Healthy sites</dt><dd><app-count [value]="healthySites()" /> of {{ sites().length }}</dd></div>
+      <div><dt>Healthy sites</dt><dd><app-count [value]="healthySites()" /> <small>of {{ sites().length }}</small></dd></div>
       <div><dt>Active alarms</dt><dd><app-count [value]="d.alarms.length" /></dd></div>
       <div><dt>Devices online</dt><dd><app-count [value]="d.kpis['active_ues'] ?? null" /></dd></div>
-      <div><dt>Downlink</dt><dd><app-count [value]="d.kpis['dl_throughput'] ?? null" /> <span class="small">Mbps</span></dd></div>
+      <div><dt>Download</dt><dd><app-count [value]="d.kpis['dl_throughput'] ?? null" /> <small>Mbps</small></dd></div>
     </dl>
-  </header>
-
-  <section aria-labelledby="sites-title" class="block">
     <h2 id="sites-title" class="sr-only">Sites</h2>
-    <ul class="sites card">
+    <ul class="sites" aria-labelledby="sites-title">
       @for (site of sites(); track site.id) {
-        <li class="enter" [style.--i]="$index">
+        <li>
           <a [routerLink]="['/inventory']" [queryParams]="{ site: site.id }" class="site">
-            <span class="site-name">{{ site.name }}</span>
-            <app-status [status]="site.status" />
-            <span class="muted small">{{ site.alarms }} {{ site.alarms === 1 ? 'alarm' : 'alarms' }}</span>
-            <span class="more">See on map <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg></span>
+            <app-tower [status]="site.status" />
+            <span class="plate"><span class="site-name">{{ site.name }}</span><app-status [status]="site.status" /></span>
+            <span class="sr-only">{{ site.alarms }} {{ site.alarms === 1 ? 'alarm' : 'alarms' }}. See on map.</span>
           </a>
         </li>
       }
     </ul>
-  </section>
+  </header>
 
-  <div class="columns">
-    <section aria-labelledby="kpi-title" class="block">
-      <div class="section-head"><h2 id="kpi-title">Key KPIs, last hour</h2><a routerLink="/kpis">All 13 KPIs</a></div>
-      <p class="muted small tip-line">Tip: click any tile to open its full graph.</p>
-      @if (tiles().length) {
-        <ul class="tiles">
-          @for (tile of tiles(); track tile.info.id; let i = $index) {
-            <li class="card lift enter" [style.--i]="i">
-              <a [routerLink]="['/kpis']" [queryParams]="{ kpi: tile.info.id }" class="tile" [title]="tile.info.explanation">
-                <span class="tile-top">
-                  <span>{{ tile.info.name }}</span>
-                  @if (tile.status) { <app-status [status]="tile.status" /> }
-                </span>
-                <span class="value"><app-count [value]="tile.value" [digits]="tile.digits" /> <span class="unit muted">{{ tile.info.unit }}</span></span>
-                <app-sparkline [values]="tile.trend" [label]="tile.info.name + ' trend over the last hour'" />
-                <span class="more">View full graph <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg></span>
-              </a>
-            </li>
-          }
-        </ul>
-      } @else if (loadingKpis()) {
-        <ul class="tiles" aria-hidden="true">
-          @for (n of [1, 2, 3, 4, 5, 6]; track n) { <li class="card skeleton"></li> }
-        </ul>
-        <p class="sr-only" role="status">Loading KPIs</p>
-      } @else {
-        <p class="notice">The KPI list did not load. Reload the page to try again.</p>
-      }
-    </section>
-
-    <section aria-labelledby="alarm-title" class="block">
-      <div class="section-head">
-        <h2 id="alarm-title">Latest alarms</h2>
-        <a routerLink="/alarms">View all</a>
-      </div>
-      <ul class="alarms card">
-        @for (alarm of alarms(); track alarm.id) {
-          <li class="enter">
-            <a routerLink="/alarms" [queryParams]="{ alarm: alarm.id }" class="alarm">
-              <span class="alarm-title">{{ alarm.problem }}</span>
-              <span class="muted small">{{ alarm.site }} at {{ alarm.raisedAt | date: 'shortTime' }}</span>
-              <app-status [status]="alarm.status" />
-              <span class="sr-only">{{ alarm.severity }} alarm</span>
+  <section aria-labelledby="kpi-title" class="block">
+    <div class="section-head"><h2 id="kpi-title">Six numbers to watch</h2><a routerLink="/kpis">See all 13 KPIs</a></div>
+    @if (tiles().length) {
+      <ul class="tiles">
+        @for (tile of tiles(); track tile.info.id; let i = $index) {
+          <li class="card lift enter" [style.--i]="i">
+            <a [routerLink]="['/kpis']" [queryParams]="{ kpi: tile.info.id }" class="tile" [title]="tile.info.explanation">
+              <span class="tile-top">
+                <span>{{ tile.info.name }}</span>
+                @if (tile.status) { <app-status [status]="tile.status" /> }
+              </span>
+              <span class="value"><app-count [value]="tile.value" [digits]="tile.digits" /> <span class="unit muted">{{ tile.info.unit }}</span></span>
+              <app-sparkline [values]="tile.trend" [label]="tile.info.name + ' trend over the last hour'" />
             </a>
           </li>
-        } @empty {
-          <li class="empty">No active alarms right now. New ones appear here as they are raised.</li>
         }
       </ul>
-    </section>
-  </div>
+    } @else if (loadingKpis()) {
+      <ul class="tiles" aria-hidden="true">
+        @for (n of [1, 2, 3, 4, 5, 6]; track n) { <li class="card skeleton"></li> }
+      </ul>
+      <p class="sr-only" role="status">Loading KPIs</p>
+    } @else {
+      <p class="notice">The KPI list did not load. Reload the page to try again.</p>
+    }
+  </section>
+
+  <section class="block" aria-labelledby="charts-title">
+    <div class="section-head"><h2 id="charts-title">The last hour</h2><a routerLink="/kpis">Compare sites</a></div>
+    @if (ready()) {
+      <div class="board">
+        <app-chart-card class="w7" title="Data moving through the network" note="What phones download and upload, all sites together." [table]="tables().traffic">
+          <app-trend [series]="traffic()" [times]="times()" unit="Mbps" [zero]="true" name="Network traffic" [height]="14" />
+        </app-chart-card>
+        <app-chart-card class="w5" title="Where the devices are" note="Phones and other devices online now, by site." [table]="tables().devices">
+          <app-donut [slices]="devices()" label="devices online" name="Devices by site" />
+        </app-chart-card>
+        <app-chart-card class="w5" title="How full the radio is" note="Share of radio capacity in use. The mark shows where the warning starts.">
+          <div class="gauges">@for (g of gauges(); track g.name) { <app-gauge [name]="g.name" [value]="g.value" [color]="g.color" [warning]="g.warning" [status]="g.status" /> }</div>
+        </app-chart-card>
+        <app-chart-card class="w7" title="Can phones connect?" note="Three steps every phone takes. Higher is better, and a dip means some were turned away." [table]="tables().access">
+          <app-trend [series]="access()" [times]="times()" unit="%" [digits]="1" name="Connection success" [height]="13" [focus]="true" />
+        </app-chart-card>
+        <app-chart-card class="w7" title="Devices through the hour" note="Each layer is one site. The top edge is the whole network." [table]="tables().layers">
+          <app-trend [series]="deviceLayers()" [times]="siteTimes()" [stacked]="true" name="Devices by site over time" [height]="14" />
+        </app-chart-card>
+        <app-chart-card class="w5" title="Which site is busiest" note="Radio capacity in use at each site now." [table]="tables().load">
+          <app-bars [rows]="load()" [series]="loadSeries" unit="%" [limit]="limit" name="Radio use by site" [height]="14" />
+        </app-chart-card>
+        <app-chart-card class="w7" title="Where it was slow" note="Average delay every 5 minutes. A dark square is a slow moment." [table]="tables().heat">
+          <app-heatmap [rows]="heat().rows" [columns]="heat().columns" unit="ms" />
+        </app-chart-card>
+        <app-chart-card class="w5" title="What went wrong" [note]="'All ' + causeCount() + ' alarms of the last 6 hours, by cause.'" [table]="tables().causes">
+          @if (causeCount()) { <app-donut [slices]="causes()" [pie]="true" name="Alarms by cause" /> }
+          @else { <p class="muted">Nothing. No alarms in the last 6 hours.</p> }
+        </app-chart-card>
+      </div>
+    } @else {
+      <div class="board" aria-hidden="true"><div class="card skeleton w7"></div><div class="card skeleton w5"></div></div>
+      <p class="sr-only" role="status">Drawing the charts</p>
+    }
+  </section>
+  <section aria-labelledby="alarm-title" class="block">
+    <div class="section-head">
+      <h2 id="alarm-title">Latest alarms</h2>
+      <a routerLink="/alarms">View all</a>
+    </div>
+    <ul class="alarms card">
+      @for (alarm of alarms(); track alarm.id) {
+        <li class="enter">
+          <a routerLink="/alarms" [queryParams]="{ alarm: alarm.id }" class="alarm">
+            <span class="alarm-title">{{ alarm.problem }}</span>
+            <span class="muted small">{{ alarm.site }} at {{ alarm.raisedAt | date: 'shortTime' }}</span>
+            <app-status [status]="alarm.status" />
+            <span class="sr-only">{{ alarm.severity }} alarm</span>
+          </a>
+        </li>
+      } @empty {
+        <li class="empty">No active alarms right now. New ones appear here as they are raised.</li>
+      }
+    </ul>
+  </section>
 </div>
 } @else if (live.state() === 'offline') {
   <section class="card problem">
@@ -93,8 +117,7 @@
   </section>
 } @else {
   <div aria-hidden="true">
-    <div class="skeleton line wide"></div>
-    <ul class="sites card skeleton-sites"></ul>
+    <div class="skeleton hero-wait"></div>
   </div>
   <p class="sr-only" role="status">Loading the network status</p>
 }
