@@ -4,6 +4,8 @@
 
 A web dashboard for watching the health of a 5G network: KPIs, alarms and hardware in one place, updated live. It is built in public, step by step.
 
+<a href="https://netpluse-5g-live.netlify.app/"><img src="docs/open-demo.svg" alt="Open live demo" height="52"></a>
+
 **Live demo:** https://netpluse-5g-live.netlify.app/
 
 ## What it is
