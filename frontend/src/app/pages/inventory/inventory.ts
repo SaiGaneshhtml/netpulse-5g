@@ -7,6 +7,7 @@ import { AuthService, messageOf } from '../../core/auth.service';
 import { DataService, Hardware } from '../../core/data.service';
 import { LiveService } from '../../core/live.service';
 import { Radio, Server, Status } from '../../core/models';
+import { DATA_LABEL, LIVE } from '../../core/sites';
 import { Bars } from '../../ui/charts/bars';
 import { ChartCard } from '../../ui/charts/chart-card';
 import { Donut } from '../../ui/charts/donut';
@@ -23,6 +24,8 @@ const worst = (list: Status[]): Status => (list.includes('critical') ? 'critical
   templateUrl: './inventory.html'
 })
 export class Inventory implements OnInit {
+  protected readonly dataLabel = DATA_LABEL;
+  protected readonly realData = LIVE;
   private readonly data = inject(DataService);
   private readonly live = inject(LiveService);
   private readonly router = inject(Router);
@@ -78,16 +81,17 @@ export class Inventory implements OnInit {
     const h = this.hardware();
     if (!h) return null;
     const short = (s: Server) => s.name.replace('demo-', '').replace('edge-', '').replace('core-', 'core ');
+    const measured = h.servers.filter(s => s.temperature !== null);
     const devices = [...h.servers, ...h.radios];
     const count = (status: Status) => devices.filter(d => d.status === status).length;
     const health = [{ name: 'Healthy', color: 'var(--ok-fill)', value: count('healthy') }, { name: 'Warning', color: 'var(--warn-fill)', value: count('warning') }, { name: 'Critical', color: 'var(--crit-fill)', value: count('critical') }];
     return {
       health,
       load: h.servers.map(s => ({ label: short(s), title: s.name, values: [s.cpu, s.memory] })),
-      heat: h.servers.map(s => ({ label: short(s), title: s.name, values: [s.temperature] })),
+      heat: measured.map(s => ({ label: short(s), title: s.name, values: [s.temperature ?? 0] })),
       healthTable: { head: ['State', 'Devices'], rows: health.map(x => [x.name, x.value]) },
       loadTable: { head: ['Server', 'Processor %', 'Memory %'], rows: h.servers.map(s => [s.name, s.cpu, s.memory]) },
-      heatTable: { head: ['Server', 'Temperature in °C'], rows: h.servers.map(s => [s.name, s.temperature]) }
+      heatTable: { head: ['Server', 'Temperature in °C'], rows: measured.map(s => [s.name, s.temperature ?? 0]) }
     };
   });
 
@@ -105,7 +109,7 @@ export class Inventory implements OnInit {
 
   protected tempStatus(t: number): Status { return t >= 85 ? 'critical' : t >= 75 ? 'warning' : 'healthy'; }
   protected level(v: number): Status { return v >= 90 ? 'critical' : v >= 75 ? 'warning' : 'healthy'; }
-  protected stateText(s: Server['state']): string { return s === 'running' ? 'Running' : s === 'maintenance' ? 'In maintenance' : 'Rebooting'; }
+  protected stateText(s: Server['state']): string { return s === 'running' ? 'Running' : s === 'maintenance' ? 'In maintenance' : s === 'offline' ? 'Not answering' : 'Rebooting'; }
   protected radioStatus(r: Radio): string { return r.online ? 'On air' : 'Off air'; }
 
   protected act(server: Server, action: 'reboot' | 'maintenance' | 'resume'): void {

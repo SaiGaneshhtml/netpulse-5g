@@ -56,28 +56,34 @@
   <section class="block" aria-labelledby="charts-title">
     <div class="section-head"><h2 id="charts-title">The last hour</h2><a routerLink="/kpis">Compare sites</a></div>
     @if (ready()) {
-      <div class="board">
+      <div class="board" [style.grid-auto-flow]="radioData ? null : 'dense'">
         <app-chart-card class="w7" title="Data moving through the network" note="What phones download and upload, all sites together." [table]="tables().traffic">
           <app-trend [series]="traffic()" [times]="times()" unit="Mbps" [zero]="true" name="Network traffic" [height]="14" />
         </app-chart-card>
         <app-chart-card class="w5" title="Where the devices are" note="Phones and other devices online now, by site." [table]="tables().devices">
           <app-donut [slices]="devices()" label="devices online" name="Devices by site" />
         </app-chart-card>
+        @if (radioData) {
         <app-chart-card class="w5" title="How full the radio is" note="Share of radio capacity in use. The mark shows where the warning starts.">
           <div class="gauges">@for (g of gauges(); track g.name) { <app-gauge [name]="g.name" [value]="g.value" [color]="g.color" [warning]="g.warning" [status]="g.status" /> }</div>
         </app-chart-card>
-        <app-chart-card class="w7" title="Can phones connect?" note="Three steps every phone takes. Higher is better, and a dip means some were turned away." [table]="tables().access">
+        }
+        <app-chart-card class="w7" title="Can phones connect?" [note]="(radioData ? 'Three steps' : 'Two steps') + ' every phone takes. Higher is better, and a dip means some were turned away.'" [table]="tables().access">
           <app-trend [series]="access()" [times]="times()" unit="%" [digits]="1" name="Connection success" [height]="13" [focus]="true" />
         </app-chart-card>
-        <app-chart-card class="w7" title="Devices through the hour" note="Each layer is one site. The top edge is the whole network." [table]="tables().layers">
+        <app-chart-card class="w7" [style.grid-column]="radioData ? null : '1 / -1'" title="Devices through the hour" note="Each layer is one site. The top edge is the whole network." [table]="tables().layers">
           <app-trend [series]="deviceLayers()" [times]="siteTimes()" [stacked]="true" name="Devices by site over time" [height]="14" />
         </app-chart-card>
+        @if (radioData) {
         <app-chart-card class="w5" title="Which site is busiest" note="Radio capacity in use at each site now." [table]="tables().load">
           <app-bars [rows]="load()" [series]="loadSeries" unit="%" [limit]="limit" name="Radio use by site" [height]="14" />
         </app-chart-card>
+        }
+        @if (radioData) {
         <app-chart-card class="w7" title="Where it was slow" note="Average delay every 5 minutes. A dark square is a slow moment." [table]="tables().heat">
           <app-heatmap [rows]="heat().rows" [columns]="heat().columns" unit="ms" />
         </app-chart-card>
+        }
         <app-chart-card class="w5" title="What went wrong" [note]="'All ' + causeCount() + ' alarms of the last 6 hours, by cause.'" [table]="tables().causes">
           @if (causeCount()) { <app-donut [slices]="causes()" [pie]="true" name="Alarms by cause" /> }
           @else { <p class="muted">Nothing. No alarms in the last 6 hours.</p> }

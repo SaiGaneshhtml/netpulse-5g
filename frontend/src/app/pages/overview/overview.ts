@@ -9,7 +9,7 @@ import { DataService } from '../../core/data.service';
 import { kpiStatus, kpiText } from '../../core/kpi';
 import { LiveService } from '../../core/live.service';
 import { Alarm, HistoryPoint, KpiInfo, Status } from '../../core/models';
-import { SITES, historyBySite, latestOf, siteShort, valuesOf } from '../../core/sites';
+import { LIVE, SITES, historyBySite, latestOf, siteShort, valuesOf } from '../../core/sites';
 import { Bars } from '../../ui/charts/bars';
 import { ChartCard } from '../../ui/charts/chart-card';
 import { Donut } from '../../ui/charts/donut';
@@ -54,8 +54,12 @@ export class Overview implements OnInit {
     return data.sites.map(site => ({ ...site, alarms: data.alarms.filter(a => a.siteId === site.id).length }));
   });
 
+  /** Open5GS does not measure radio use or delay, so those charts are left out when real data is connected. */
+  protected readonly radioData = !LIVE;
+
   protected readonly headline = computed(() => {
     const sites = this.sites();
+    if (LIVE && sites.length === 1) return { critical: 'The network needs attention now', warning: 'The network has a warning', healthy: 'The network is healthy' }[sites[0].status];
     const critical = sites.filter(s => s.status === 'critical').length;
     const warning = sites.filter(s => s.status === 'warning').length;
     if (critical) return `${critical} of ${sites.length} sites ${critical === 1 ? 'needs' : 'need'} attention now`;
@@ -102,7 +106,7 @@ export class Overview implements OnInit {
   /** Two lines: what comes down to phones and what goes up from them. */
   protected readonly traffic = computed(() => this.lines([['Download', 'dl_throughput', 'var(--s1)'], ['Upload', 'ul_throughput', 'var(--s2)']]));
   /** Three lines: the three things a phone must do before it can use data. */
-  protected readonly access = computed(() => this.lines([['Reach a tower', 'rrc_success', 'var(--s1)'], ['Register', 'registration_success', 'var(--s2)'], ['Start data', 'pdu_success', 'var(--s3)']]));
+  protected readonly access = computed(() => this.lines([...(this.radioData ? [['Reach a tower', 'rrc_success', 'var(--s1)'] as [string, string, string]] : []), ['Register', 'registration_success', 'var(--s2)'], ['Start data', 'pdu_success', 'var(--s3)']]));
 
   private latest(kpi: string): number[] { return this.bySite().map(points => latestOf(points, kpi) ?? 0); }
   protected readonly devices = computed(() => { const now = this.latest('active_ues'); return SITES.map((s, i) => ({ name: siteShort(s.id), color: s.color, value: Math.round(now[i] ?? 0) })); });

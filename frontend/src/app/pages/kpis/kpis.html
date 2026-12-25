@@ -5,7 +5,7 @@
     <p class="muted small">13 common 5G measures. Pick one to see it in detail.</p>
   </div>
   <div class="toolbar">
-    <span class="chip">Demo data</span>
+    <span class="chip">{{ dataLabel }}</span>
     <label class="sr-only" for="site">Site</label>
     <select id="site" class="select" [value]="site()" (change)="site.set($any($event.target).value)">
       @for (s of sites; track s[0]) { <option [value]="s[0]" [selected]="s[0] === site()">{{ s[1] }}</option> }

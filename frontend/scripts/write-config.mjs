@@ -16,5 +16,5 @@ if (raw) {
   process.exit(1);
 }
 
-writeFileSync(new URL('../dist/frontend/browser/config.js', import.meta.url), `window.__NETPULSE__ = { apiUrl: ${JSON.stringify(apiUrl)} };\n`);
+writeFileSync(new URL('../dist/frontend/browser/config.js', import.meta.url), `window.__NETPULSE__ = { apiUrl: ${JSON.stringify(apiUrl)}, liveSite: ${JSON.stringify((process.env.LIVE_SITE_NAME ?? '').trim())} };\n`);
 console.log(`config.js written. API address: ${apiUrl || '(same website)'}`);

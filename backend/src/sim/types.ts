@@ -13,10 +13,11 @@ export interface Server {
   id: string;
   siteId: string;
   name: string;
-  state: 'running' | 'maintenance' | 'rebooting';
+  state: 'running' | 'maintenance' | 'rebooting' | 'offline';
   cpu: number;
   memory: number;
-  temperature: number;
+  /** Null when the server has no temperature sensor, which is common for virtual machines. */
+  temperature: number | null;
   status: Status;
   lastSeen: string;
 }
@@ -57,8 +58,12 @@ export interface Sample {
   sites: Record<string, Record<string, number | null>>;
 }
 
-/** What the API needs from a data source. A Prometheus source implements the same interface later. */
+/** What the API needs from a data source. The simulator and Prometheus both implement it. */
 export interface NetworkSource {
+  /** 'Demo' or 'Live', shown on screen. */
+  readonly label: string;
+  /** False when faults and server actions are not possible, because the network is real. */
+  readonly controls: boolean;
   sites(): (Site & { status: Status })[];
   hardware(): { servers: Server[]; radios: Radio[] };
   latest(): Sample;

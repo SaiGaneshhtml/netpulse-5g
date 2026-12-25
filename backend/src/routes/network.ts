@@ -49,7 +49,7 @@ export function networkRoutes(source: NetworkSource, secret: string): Router {
   const admin = requireAuth(secret, 'admin');
 
   const overview = () => ({
-    label: 'Demo',
+    label: source.label,
     time: new Date(source.latest().time).toISOString(),
     sites: source.sites(),
     kpis: Object.fromEntries(KPIS.map(k => [k.id, combine(source.latest(), 'all', k.id)])),
@@ -94,6 +94,10 @@ export function networkRoutes(source: NetworkSource, secret: string): Router {
       res.status(400).json({ message: 'Action must be reboot, maintenance or resume.' });
       return;
     }
+    if (!source.controls) {
+      res.status(409).json({ message: 'Server actions are off when real data is connected.' });
+      return;
+    }
     const server = source.serverAction(String(req.params.id), action);
     if (server) res.json(server);
     else res.status(404).json({ message: 'Server not found.' });
@@ -102,13 +106,13 @@ export function networkRoutes(source: NetworkSource, secret: string): Router {
   router.get('/export/kpis.csv', member, (req, res) => {
     const q = query(req, res, source);
     if (!q) return;
-    csv(res, `demo-kpis-${q.site}-${q.minutes}m.csv`, [
+    csv(res, `${source.label.toLowerCase()}-kpis-${q.site}-${q.minutes}m.csv`, [
       ['time', ...KPIS.map(k => `${k.name} (${k.unit})`)],
       ...history(source, q.site, q.minutes).map(row => [row.time, ...KPIS.map(k => row.values[k.id])])
     ]);
   });
   router.get('/export/alarms.csv', member, (_req, res) => {
-    csv(res, 'demo-alarms.csv', [
+    csv(res, `${source.label.toLowerCase()}-alarms.csv`, [
       ['raised', 'cleared', 'severity', 'problem', 'target', 'site', 'acknowledged by'],
       ...source.alarms().map(a => [a.raisedAt, a.clearedAt, a.severity, a.problem, a.target, a.siteId, a.acknowledgedBy])
     ]);

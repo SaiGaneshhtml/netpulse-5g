@@ -1,10 +1,11 @@
+import { LIVE } from '../core/sites';
 import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-footer',
   template: `
     <footer class="page foot">
-      <p>NetPulse 5G shows simulated demo data. Built in public: <a href="https://github.com/SaiGaneshhtml/netpulse-5g" rel="noopener">source on GitHub</a>.</p>
+      <p>NetPulse 5G shows {{ realData ? 'live data from Open5GS' : 'simulated demo data' }}. Built in public: <a href="https://github.com/SaiGaneshhtml/netpulse-5g" rel="noopener">source on GitHub</a>.</p>
       <p>Map data &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.</p>
     </footer>
   `,
@@ -13,4 +14,4 @@ import { Component } from '@angular/core';
     a { display: inline-block; min-height: 1.5rem; }
   `
 })
-export class Footer {}
+export class Footer { protected readonly realData = LIVE; }

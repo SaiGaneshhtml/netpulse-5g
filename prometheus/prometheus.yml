@@ -1,0 +1,14 @@
+# Replace each address with one that this computer can reach. Job names must start with "open5gs".
+global:
+  scrape_interval: 10s
+
+scrape_configs:
+  - job_name: open5gs-amf
+    static_configs: [{ targets: ['192.168.0.111:9090'] }]
+  - job_name: open5gs-smf
+    static_configs: [{ targets: ['192.168.0.112:9090'] }]
+  - job_name: open5gs-upf
+    static_configs: [{ targets: ['192.168.0.114:9090'] }]
+  # Optional: node_exporter on the server, for processor, memory and temperature.
+  - job_name: node
+    static_configs: [{ targets: ['192.168.0.111:9100'] }]

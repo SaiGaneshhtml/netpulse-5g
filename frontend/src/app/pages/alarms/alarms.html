@@ -5,7 +5,7 @@
     <p class="muted small">Problems the network raised. They clear by themselves when the fault ends.</p>
   </div>
   <div class="toolbar">
-    <span class="chip">Demo data</span>
+    <span class="chip">{{ dataLabel }}</span>
     @if (auth.isGuest()) {
       <a routerLink="/signup" class="btn btn-secondary">Sign up to download</a>
     } @else {
@@ -34,7 +34,7 @@
   </div>
 }
 
-@if (auth.role() === 'admin') {
+@if (auth.role() === 'admin' && !realData) {
   <app-fault-panel (changed)="reload()" />
 }
 

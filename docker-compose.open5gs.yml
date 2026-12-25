@@ -1,0 +1,28 @@
+# Adds real Open5GS data:
+#   docker compose -f docker-compose.yml -f docker-compose.open5gs.yml up --build
+# First put the addresses of your network functions in prometheus/prometheus.yml. See docs/OPEN5GS.md.
+services:
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    restart: unless-stopped
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+  backend:
+    depends_on:
+      prometheus:
+        condition: service_started
+    environment:
+      DATA_SOURCE: prometheus
+      PROMETHEUS_URL: http://prometheus:9090
+      SITE_NAME: ${SITE_NAME:-Open5GS lab}
+      SITE_LATITUDE: ${SITE_LATITUDE:-}
+      SITE_LONGITUDE: ${SITE_LONGITUDE:-}
+
+  web:
+    environment:
+      LIVE_SITE_NAME: ${SITE_NAME:-Open5GS lab}
+
+volumes:
+  prometheus-data:

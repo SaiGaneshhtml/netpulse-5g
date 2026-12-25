@@ -1,7 +1,3 @@
-declare global {
-  interface Window { __NETPULSE__?: { apiUrl?: string } }
-}
-
 /**
  * Where the API lives. Empty means "the same website", which is how the dev server and Docker work.
  * On Netlify, config.js is written at build time with the address of the backend on Render.

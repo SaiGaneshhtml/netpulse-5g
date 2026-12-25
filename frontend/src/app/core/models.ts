@@ -58,10 +58,11 @@ export interface Server {
   id: string;
   siteId: string;
   name: string;
-  state: 'running' | 'maintenance' | 'rebooting';
+  state: 'running' | 'maintenance' | 'rebooting' | 'offline';
   cpu: number;
   memory: number;
-  temperature: number;
+  /** Null when the server has no sensor. */
+  temperature: number | null;
   status: Status;
   lastSeen: string;
 }

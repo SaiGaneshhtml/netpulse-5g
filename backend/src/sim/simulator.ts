@@ -43,6 +43,8 @@ const ALARM_TEXT: Record<FaultType, { severity: Alarm['severity']; problem: stri
 export class InvalidFault extends Error {}
 
 export class Simulator implements NetworkSource {
+  readonly label = 'Demo';
+  readonly controls = true;
   private time: number;
   private samples: Sample[] = [];
   private activeFaults: Fault[] = [];

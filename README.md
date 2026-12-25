@@ -12,7 +12,7 @@ A web dashboard for watching the health of a 5G network: KPIs, alarms and hardwa
 
 A 5G core is made of many network functions, each producing its own counters and logs. Finding out whether the network is healthy means checking them one by one. NetPulse 5G brings the important numbers together and answers two questions fast: **is the network healthy, and if not, what is wrong?**
 
-Today it runs on a **simulator** (5 sites, 6 servers, 5 radio units, 13 KPIs). Everything on screen is labelled **Demo**. Real data from Open5GS is planned for step 5.
+The live demo runs on a **simulator** (5 sites, 6 servers, 5 radio units, 13 KPIs) and everything on screen is labelled **Demo**. To watch your own network, [connect a real Open5GS core](docs/OPEN5GS.md) through Prometheus.
 
 - **Overview:** the sky tells you how the network is. Clear is healthy, clouds are a warning, and it rains when a site is down, with a storm over the tower that has the problem. The light follows your own date and time: the sun crosses by day, the moon by night in its real phase, and the whole app switches to night colours after sunset. Below it: key KPIs, eight charts of the last hour and the latest alarms.
 - **KPIs:** 13 common 5G measures. Pick one for a big chart with warning and critical limits, then compare the five sites line by line. Switch site and time range (15 min, 1 h, 6 h).
@@ -78,11 +78,11 @@ flowchart LR
   B -.->|"live stream or polling<br/>(Render: direct)"| A
   A --> S[Simulator<br/>5 s ticks, faults]
   A --> M[(MongoDB<br/>accounts, preferences)]
-  S -.->|"step 5: same interface"| P[Prometheus<br/>Open5GS]
+  A -->|"or, same interface"| P[Prometheus<br/>Open5GS]
   B -->|map tiles| O[OpenStreetMap]
 ```
 
-- The **simulator** is behind a `NetworkSource` interface, so a Prometheus source for Open5GS can replace it without changing the API or the screens.
+- The **simulator** is behind a `NetworkSource` interface, so the **Prometheus source** for Open5GS replaces it with one setting (`DATA_SOURCE=prometheus`). KPIs that Open5GS does not measure stay empty instead of being guessed.
 - **Live updates** use server-sent events. If a proxy holds the stream back, the app falls back to asking for the overview every 5 seconds.
 - **Accounts** (hashed passwords) and preferences live in MongoDB. Alarms and history live in memory and reset on restart.
 
@@ -154,7 +154,7 @@ Every variable has an example file: [`.env.example`](.env.example) (Docker Compo
 ## Tests
 
 ```bash
-cd backend && npm test                     # 27 tests: auth and roles, faults to KPIs, hardware and alarms, CSV export, security
+cd backend && npm test                     # 32 tests: auth and roles, faults to KPIs, hardware and alarms, CSV export, security, Open5GS data
 cd frontend && npm test -- --watch=false   # 93 tests: services, guards, live updates and fallback, charts, pages
 ```
 
@@ -178,6 +178,7 @@ Website on Netlify, API on Render, database on MongoDB Atlas: follow [DEPLOY.md]
 | 2026-12-21 | Step 4: Docker Compose (website, API and MongoDB), `.env.example` files, no default admin password, GitHub Actions, 27 backend tests and 84 frontend tests |
 | 2026-12-21 | Deploy prep: production mode, helmet, CORS limited to the website address, rate limits, `/api/health`, `netlify.toml`, `render.yaml`, `DEPLOY.md`, API address from the environment, live-update fallback to polling |
 | 2026-12-24 | Redesign: a sky that shows the network's health, charts on every data page, sun, moon and day or night colours that follow the visitor's clock |
+| 2026-12-25 | Step 5: Prometheus data source for Open5GS, alarms from real states, setup guide. Tested against a stand-in Prometheus, not yet on a running core |
 
 ## Roadmap
 
@@ -187,7 +188,7 @@ Website on Netlify, API on Render, database on MongoDB Atlas: follow [DEPLOY.md]
 | 2 | Angular app: sign-up, login, "View demo" and Overview screen | Done |
 | 3 | KPIs, Alarms and Inventory screens | Done |
 | 4 | Docker Compose, tests, CI, setup guide, deploy preparation | Done |
-| 5 | Real data from Open5GS through Prometheus and node_exporter (radio KPIs will show "Not available") | Next |
+| 5 | Real data from Open5GS through Prometheus and node_exporter (radio KPIs show "Not available") | Built, next is a test on a running core |
 
 ## Credits
 

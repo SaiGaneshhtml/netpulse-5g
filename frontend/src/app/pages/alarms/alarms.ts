@@ -8,7 +8,7 @@ import { DataService } from '../../core/data.service';
 import { LiveService } from '../../core/live.service';
 import { Alarm, Status } from '../../core/models';
 import { byHalfHour, byKind, bySite, recent } from '../../core/alarm-stats';
-import { siteName } from '../../core/sites';
+import { DATA_LABEL, LIVE, siteName } from '../../core/sites';
 import { Bars } from '../../ui/charts/bars';
 import { ChartCard } from '../../ui/charts/chart-card';
 import { Donut } from '../../ui/charts/donut';
@@ -24,6 +24,8 @@ import { FaultPanel } from './fault-panel';
   templateUrl: './alarms.html'
 })
 export class Alarms implements OnInit {
+  protected readonly dataLabel = DATA_LABEL;
+  protected readonly realData = LIVE;
   private readonly data = inject(DataService);
   private readonly live = inject(LiveService);
   private readonly destroyRef = inject(DestroyRef);

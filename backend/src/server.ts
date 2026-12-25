@@ -1,18 +1,29 @@
 import { createApp } from './app';
 import { ensureAdmin } from './auth';
 import { loadConfig } from './config';
+import { POLL_MS, PrometheusSource } from './sim/prometheus';
 import { Simulator, TICK_MS } from './sim/simulator';
+import { NetworkSource } from './sim/types';
 import { mongoUserStore } from './users';
 
 async function main() {
   const config = loadConfig();
-  if (config.dataSource === 'prometheus') throw new Error('The Prometheus data source is not built yet. Use DATA_SOURCE=demo.');
 
   const users = await mongoUserStore(config.mongoUrl);
   await ensureAdmin(users, config.adminUsername, config.adminPassword);
 
-  const source = new Simulator({ autoFaults: config.autoFaults });
-  const timer = setInterval(() => source.tick(), TICK_MS);
+  let source: NetworkSource;
+  let timer: NodeJS.Timeout;
+  if (config.prometheus) {
+    const live = new PrometheusSource(config.prometheus);
+    await live.start();
+    timer = setInterval(() => void live.refresh(), POLL_MS);
+    source = live;
+  } else {
+    const demo = new Simulator({ autoFaults: config.autoFaults });
+    timer = setInterval(() => demo.tick(), TICK_MS);
+    source = demo;
+  }
 
   const server = createApp({ jwtSecret: config.jwtSecret, users, source, frontendUrls: config.frontendUrls, trustProxy: config.trustProxy }).listen(
     config.port,

@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
+import { LIVE } from '../core/sites';
 import { LiveService } from '../core/live.service';
 import { TourService } from '../core/tour.service';
 import { Footer } from '../ui/footer';
@@ -41,7 +42,7 @@ import { Brand } from '../ui/brand';
     @if (auth.isGuest()) {
       <div class="banner" role="status">
         <div class="page banner-row">
-          <p>You're viewing demo data. Sign up to download it.</p>
+          <p>{{ realData ? "You're viewing live data" : "You're viewing demo data" }}. Sign up to download it.</p>
           <span class="banner-actions">
             <a routerLink="/signup" class="btn btn-primary">Create account</a>
             <a routerLink="/login" class="btn btn-secondary">Sign in</a>
@@ -56,6 +57,7 @@ import { Brand } from '../ui/brand';
   `
 })
 export class Shell implements OnInit, OnDestroy {
+  protected readonly realData = LIVE;
   protected readonly auth = inject(AuthService);
   protected readonly live = inject(LiveService);
   protected readonly tour = inject(TourService);

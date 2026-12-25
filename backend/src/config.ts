@@ -5,6 +5,8 @@ export interface Config {
   adminPassword: string;
   mongoUrl: string;
   dataSource: 'demo' | 'prometheus';
+  /** Set when dataSource is 'prometheus'. */
+  prometheus: { url: string; siteName: string; latitude: number; longitude: number } | null;
   autoFaults: boolean;
   port: number;
   host: string;
@@ -15,13 +17,13 @@ export interface Config {
 }
 
 /** Turns "https://app.example.com/" into "https://app.example.com", the form browsers send as Origin. */
-function toOrigin(value: string): string {
+function toOrigin(value: string, name = 'FRONTEND_URL'): string {
   try {
     const url = new URL(value);
     if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('bad protocol');
     return url.origin;
   } catch {
-    throw new Error(`FRONTEND_URL has an invalid address: "${value}". Use a full address such as https://your-app.netlify.app`);
+    throw new Error(`${name} has an invalid address: "${value}". Use a full address such as ${name === 'FRONTEND_URL' ? 'https://your-app.netlify.app' : 'http://127.0.0.1:9091'}`);
   }
 }
 
@@ -34,8 +36,17 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const dataSource = env.DATA_SOURCE ?? 'demo';
   if (dataSource !== 'demo' && dataSource !== 'prometheus') throw new Error('DATA_SOURCE must be "demo" or "prometheus".');
 
+  const coordinate = (name: string, fallback: number, max: number) => {
+    const value = Number(env[name] || fallback);
+    if (!Number.isFinite(value) || Math.abs(value) > max) throw new Error(`${name} must be a number between -${max} and ${max}.`);
+    return value;
+  };
+  const prometheus = dataSource === 'prometheus'
+    ? { url: toOrigin(env.PROMETHEUS_URL ?? '', 'PROMETHEUS_URL'), siteName: env.SITE_NAME || 'Open5GS lab', latitude: coordinate('SITE_LATITUDE', 17.385, 90), longitude: coordinate('SITE_LONGITUDE', 78.4867, 180) }
+    : null;
+
   const production = env.NODE_ENV === 'production';
-  const frontendUrls = (env.FRONTEND_URL ?? '').split(',').map(s => s.trim()).filter(Boolean).map(toOrigin);
+  const frontendUrls = (env.FRONTEND_URL ?? '').split(',').map(s => s.trim()).filter(Boolean).map(s => toOrigin(s));
   if (production && !frontendUrls.length) throw new Error('FRONTEND_URL is required in production. Set it to the address of your website.');
 
   const trustProxy = Number(env.TRUST_PROXY ?? 0);
@@ -48,6 +59,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     adminPassword: required('ADMIN_PASSWORD', 12),
     mongoUrl: env.MONGO_URL ?? 'mongodb://127.0.0.1:27017/netpulse',
     dataSource,
+    prometheus,
     autoFaults: env.AUTO_FAULTS !== 'false',
     port: Number(env.PORT ?? 3000),
     host: env.HOST ?? '127.0.0.1',

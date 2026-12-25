@@ -4,7 +4,7 @@
     <h1>Inventory</h1>
     <p class="muted small">Sites, servers and radios. Pick a site on the map to focus on it.</p>
   </div>
-  <span class="chip">Demo data</span>
+  <span class="chip">{{ dataLabel }}</span>
 </header>
 
 @if (hardware(); as h) {
@@ -36,9 +36,9 @@
     </div>
     @if (!mapFailed()) {
       <app-site-map [nodes]="map().nodes" [selected]="site() ?? null" (picked)="pick($event)" (failed)="mapFailed.set(true)" />
-      <p class="muted small map-note">Demo sites placed on a real map. Click a pin to focus on that site.</p>
+      <p class="muted small map-note">{{ realData ? 'Your Open5GS site on a real map.' : 'Demo sites placed on a real map. Click a pin to focus on that site.' }}</p>
     } @else {
-    <svg viewBox="0 0 640 260" class="map" role="group" aria-label="Map of the 5 demo sites">
+    <svg viewBox="0 0 640 260" class="map" role="group" aria-label="Map of the sites">
       @if (map().hub; as hub) {
         @for (n of map().nodes; track n.id) {
           @if (n.id !== hub.id) { <line [attr.x1]="hub.x" [attr.y1]="hub.y" [attr.x2]="n.x" [attr.y2]="n.y" class="link" /> }
@@ -66,13 +66,15 @@
         @for (s of g.servers; track s.id) {
           <li class="card lift device" [class]="s.status">
             <div class="dev-top"><strong>{{ s.name }}</strong><app-status [status]="s.status" /></div>
-            <p class="muted small">{{ stateText(s.state) }}. Seen {{ s.lastSeen | date: 'mediumTime' }}.</p>
+            <p class="muted small">{{ stateText(s.state) }}. Seen {{ (s.lastSeen | date: 'mediumTime') ?? 'never' }}.</p>
             <div class="meters">
               <div class="meter"><span>CPU <b>{{ s.cpu | number: '1.0-0' }}%</b></span><span class="bar" [class]="level(s.cpu)"><i [style.transform]="'scaleX(' + s.cpu / 100 + ')'"></i></span></div>
               <div class="meter"><span>Memory <b>{{ s.memory | number: '1.0-0' }}%</b></span><span class="bar" [class]="level(s.memory)"><i [style.transform]="'scaleX(' + s.memory / 100 + ')'"></i></span></div>
-              <div class="meter"><span>Temperature <b>{{ s.temperature | number: '1.0-0' }} °C</b></span><span class="bar" [class]="tempStatus(s.temperature)"><i [style.transform]="'scaleX(' + (s.temperature / 100) + ')'"></i></span></div>
+              @if (s.temperature !== null) {
+                <div class="meter"><span>Temperature <b>{{ s.temperature | number: '1.0-0' }} °C</b></span><span class="bar" [class]="tempStatus(s.temperature)"><i [style.transform]="'scaleX(' + (s.temperature / 100) + ')'"></i></span></div>
+              }
             </div>
-            @if (auth.role() === 'admin') {
+            @if (auth.role() === 'admin' && !realData) {
               <div class="actions">
                 @if (s.state === 'maintenance') {
                   <button type="button" class="btn btn-secondary" (click)="act(s, 'resume')" [disabled]="busyId() === s.id">Resume</button>
@@ -93,7 +95,7 @@
       </ul>
     </section>
   }
-  @if (auth.role() !== 'admin') {
+  @if (auth.role() !== 'admin' && !realData) {
     <p class="muted small hint">Server actions (reboot, maintenance) are for admins.</p>
   }
 } @else if (failed()) {

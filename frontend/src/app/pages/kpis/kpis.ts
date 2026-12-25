@@ -8,7 +8,7 @@ import { AuthService } from '../../core/auth.service';
 import { DataService } from '../../core/data.service';
 import { kpiStatus, kpiText } from '../../core/kpi';
 import { HistoryPoint, KpiInfo } from '../../core/models';
-import { SITES as PLACES, historyBySite, latestOf, siteShort, valuesOf } from '../../core/sites';
+import { DATA_LABEL, LIVE, SITES as PLACES, historyBySite, latestOf, siteShort, valuesOf } from '../../core/sites';
 import { ChartCard } from '../../ui/charts/chart-card';
 import { Ranks } from '../../ui/charts/ranks';
 import { Series, Slice, TableData, format } from '../../ui/charts/scale';
@@ -28,6 +28,7 @@ const RANGES = [[15, '15 min'], [60, '1 hour'], [360, '6 hours']] as const;
   templateUrl: './kpis.html'
 })
 export class Kpis implements OnInit {
+  protected readonly dataLabel = DATA_LABEL;
   private readonly api = inject(ApiService);
   private readonly data = inject(DataService);
   private readonly router = inject(Router);
@@ -53,7 +54,7 @@ export class Kpis implements OnInit {
   private scrolled = false;
 
   protected readonly groups = computed(() => ['All', ...new Set(this.catalog().map(k => k.group))]);
-  protected readonly selectedId = computed(() => this.kpi() ?? this.catalog()[0]?.id ?? '');
+  protected readonly selectedId = computed(() => this.kpi() ?? (LIVE ? 'registration_success' : this.catalog()[0]?.id) ?? '');
   protected readonly cards = computed(() => this.catalog().filter(k => this.group() === 'All' || k.group === this.group()).map(info => this.build(info)));
   protected readonly spotlight = computed(() => {
     const info = this.catalog().find(k => k.id === this.selectedId());
@@ -62,6 +63,7 @@ export class Kpis implements OnInit {
 
   /** The chosen KPI at every site: a line each, and a ranking of the newest values. */
   protected readonly compare = computed(() => {
+    if (LIVE) return null; // One real site, so there is nothing to compare.
     const info = this.catalog().find(k => k.id === this.selectedId());
     const lists = this.places();
     if (!info || !lists.length) return null;
