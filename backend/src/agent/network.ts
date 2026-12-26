@@ -14,7 +14,12 @@ export const KEY_KPI: Record<FaultType, string> = { server_overheat: 'latency', 
 
 export interface Fix { id: string; label: string }
 
-export interface ToolResult { step: string; data: unknown; fix?: Fix }
+/** The pages a visitor can be sent to. The AI picks one by name, and code makes the button. */
+const PAGES = { overview: 'Overview', kpis: 'KPIs', alarms: 'Alarms', inventory: 'Inventory', guide: 'Guide' };
+
+export interface Page { path: string; label: string }
+
+export interface ToolResult { step: string; data: unknown; fix?: Fix; page?: Page }
 
 /** Nobody says "307.31 devices". Devices and sessions are whole numbers. */
 const whole = (kpiId: string, value: number | null) => (value !== null && (kpiId === 'active_ues' || kpiId === 'pdu_sessions') ? Math.round(value) : value);
@@ -79,6 +84,7 @@ export class NetworkTools {
       case 'look_at_kpi': return this.oneKpi(args.kpi, args.minutes);
       case 'read_guide': return this.guide(args.question);
       case 'suggest_fix': return this.suggest(args.target);
+      case 'show_page': return this.page(args.page);
       default: return { step: 'Asked for a tool that does not exist', data: { error: 'There is no such tool.' } };
     }
   }
@@ -134,6 +140,13 @@ export class NetworkTools {
   private guide(question: unknown): ToolResult {
     const notes = searchNotes(String(question ?? ''));
     return { step: notes.length ? `Read the guide: ${notes.map(n => n.title).join(', ')}` : 'Searched the guide', data: notes.length ? notes.map(({ title, text }) => ({ title, text })) : { nothingFound: true } };
+  }
+
+  private page(name: unknown): ToolResult {
+    const id = String(name ?? '').toLowerCase().trim();
+    if (!Object.hasOwn(PAGES, id)) return { step: 'Looked for a page that does not exist', data: { error: `The pages are: ${Object.keys(PAGES).join(', ')}` } };
+    const label = PAGES[id as keyof typeof PAGES];
+    return { step: `Found the ${label} page`, data: { button: `Open ${label}`, note: 'The person sees this button now. Nothing is open until they press it, so do not say that you opened it.' }, page: { path: `/${id}`, label: `Open ${label}` } };
   }
 
   private suggest(target: unknown): ToolResult {

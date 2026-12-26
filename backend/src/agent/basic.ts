@@ -1,5 +1,5 @@
 import { KPIS } from '../sim/catalog';
-import { Answer } from './gemini';
+import { Answer, offTopic } from './gemini';
 import { NOTES, searchNotes } from './guide';
 import { NetworkTools } from './network';
 
@@ -8,9 +8,16 @@ const NOTE_FOR: Record<string, string> = { 'Server temperature too high': 'Serve
 /** Answers with simple rules when there is no AI key, or Gemini is busy. It says less, but it is never invented. */
 export function basicAnswer(tools: NetworkTools, question: string): Answer {
   const asked = question.toLowerCase();
-  const reply = (text: string, step: string, fix: Answer['fix'] = null): Answer => ({ text, steps: [step], fix, ai: false });
+  const reply = (text: string, step: string, fix: Answer['fix'] = null): Answer => ({ text, steps: [step], fix, page: null, ai: false });
 
-  if (!/wrong|broke|problem|fix|alarm|status|healthy|\bok\b|okay|down|why/.test(asked)) {
+  if (/\b(python|java|javascript|html|css|sql|script|program|code|poem|joke|story|essay|song|recipe)\b/.test(asked) && /\b(write|give|gimme|show|create|generate|make|tell|hello world)\b/.test(asked)) return offTopic(false);
+  if (/^(hi|hello|hey)\b|what can you do|who are you|what are you|\bhelp\b|what is this/.test(asked)) return reply('I am Agent 5G, the guide to this 5G network. I can tell you how the sites are doing, find out what is wrong, offer a fix, and show you where things are.', 'Read the guide: How this agent works');
+
+  if (/\bwhere\b|\bpages?\b/.test(asked)) {
+    const wanted = [/alarm|problem|past/, /kpi|chart|measure|latency|throughput/, /server|radio|equipment|inventory|hardware/, /learn|explain|guide/].findIndex(words => words.test(asked));
+    return { ...reply(NOTES.find(n => n.title === 'Finding your way')!.text, 'Read the guide: Finding your way'), page: tools.run('show_page', { page: ['alarms', 'kpis', 'inventory', 'guide'][wanted] ?? 'overview' }).page };
+  }
+  if (!/wrong|broke|problem|fix|alarm|status|healthy|\bok\b|okay|down|slow|busiest|network|\bsites?\b|\bdemo (north|east|central|south|west)\b/.test(asked)) {
     const kpi = KPIS.find(k => asked.includes(k.name.toLowerCase()) || asked.includes(k.id.replace(/_/g, ' ')));
     if (kpi) {
       const { step, data } = tools.run('look_at_kpi', { kpi: kpi.id });
@@ -19,6 +26,7 @@ export function basicAnswer(tools: NetworkTools, question: string): Answer {
     }
     const [note] = searchNotes(question, 1);
     if (note) return reply(note.text, `Read the guide: ${note.title}`);
+    return offTopic(false);
   }
   const [alarm] = tools.alarms();
   if (!alarm) return reply('Everything is healthy: all sites are up and there are no active alarms. You can break something on purpose with the button below and watch me find it.', 'Looked at all sites and alarms');

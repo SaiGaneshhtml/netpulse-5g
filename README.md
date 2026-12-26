@@ -18,7 +18,7 @@ The live demo runs on a **simulator** (5 sites, 6 servers, 5 radio units, 13 KPI
 - **KPIs:** 13 common 5G measures. Pick one for a big chart with warning and critical limits, then compare the five sites line by line. Switch site and time range (15 min, 1 h, 6 h).
 - **Alarms:** active and history, with charts of when, why and where they happened. Admins acknowledge alarms and start demo faults.
 - **Inventory:** equipment health, server load and temperature charts, and a street map of the sites.
-- **Agent 5G chat:** an AI agent on every page of the demo. Press "Break something for me", watch the storm start, and ask what is wrong. It reads the live numbers, names the cause and offers a fix. Nothing changes without your yes. [How it works](docs/AGENT_CHAT.md).
+- **Agent 5G chat:** an AI guide to the network on every page of the demo. It answers only questions about this network. Press "Break something for me", watch the storm start, and ask what is wrong. It reads the live numbers, names the cause, offers a fix, and opens the right page for you. Nothing changes without your yes. [How it works](docs/AGENT_CHAT.md).
 - **System health (optional):** admins see whether NetPulse's own website, backend and database work, watched by [Agent 5G](https://github.com/SaiGaneshhtml/agent-5g), my AI agent that explains and fixes broken containers. [Set it up](docs/AGENT5G.md).
 - **Demo faults:** one fault (server overheats, radio goes down, high load) changes KPIs, hardware and alarms together, so you can watch cause and effect.
 - **New visitors:** a welcome tour, a Help button and a Guide page that explains every KPI in plain words.
@@ -160,8 +160,8 @@ Every variable has an example file: [`.env.example`](.env.example) (Docker Compo
 ## Tests
 
 ```bash
-cd backend && npm test                     # 49 tests: auth and roles, faults to KPIs, hardware and alarms, CSV export, security, Open5GS data, Agent 5G and its chat
-cd frontend && npm test -- --watch=false   # 114 tests: services, guards, live updates and fallback, charts, pages
+cd backend && npm test                     # 53 tests: auth and roles, faults to KPIs, hardware and alarms, CSV export, security, Open5GS data, Agent 5G and its chat
+cd frontend && npm test -- --watch=false   # 116 tests: services, guards, live updates and fallback, charts, pages
 ```
 
 GitHub Actions runs both on every push, builds the website, and starts the whole Docker Compose stack to check it answers ([ci.yml](.github/workflows/ci.yml)).
@@ -187,6 +187,7 @@ Website on Netlify, API on Render, database on MongoDB Atlas: follow [DEPLOY.md]
 | 2026-12-25 | Step 5: Prometheus data source for Open5GS, alarms from real states, setup guide. Tested against a stand-in Prometheus, not yet on a running core |
 | 2026-12-26 | Agent 5G watches NetPulse: System health for admins, settings file and guide. It found a real bug on its first run: on Windows the website container could not start because of line endings. Fixed |
 | 2026-12-26 | Agent 5G chat on the demo network: Gemini with tools, numbers checked by code, a fix only after a yes, simple rules when the AI is not available |
+| 2026-12-26 | The chat is a guide to this network only: code refuses off-topic questions, because the AI sometimes refused and then answered anyway. It can lead visitors to the right page |
 
 ## Roadmap
 

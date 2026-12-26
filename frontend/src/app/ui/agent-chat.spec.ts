@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -9,7 +10,7 @@ const fix = { id: 'fault-1', label: 'Restart the server demo-edge-east' };
 
 function setup(enabled = true, alarms: unknown[] = []) {
   const data = signal<unknown>({ alarms });
-  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), { provide: LiveService, useValue: { data } }] });
+  TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: LiveService, useValue: { data } }] });
   const f = TestBed.createComponent(AgentChat);
   const http = TestBed.inject(HttpTestingController);
   const el = f.nativeElement as HTMLElement;
@@ -28,7 +29,7 @@ describe('AgentChat', () => {
 
   it('invites to ask when something breaks', () => {
     const { el, data, f } = setup();
-    expect(el.textContent).toContain('AI helper for this network');
+    expect(el.textContent).toContain('Your guide to this network');
     data.set({ alarms: [{}] });
     f.detectChanges();
     expect(el.textContent).toContain('Something broke. Ask me why');
@@ -77,6 +78,21 @@ describe('AgentChat', () => {
     press('Break something for me');
     answer('/api/agent/break', { message: 'Something is already broken. Ask me what is wrong.' }, { status: 409, statusText: 'Conflict' });
     expect(el.querySelector('.error')?.textContent).toContain('already broken');
+  });
+
+  it('says what it is for, and that the full Agent 5G is another program', () => {
+    const { el, press } = setup();
+    press('Ask Agent 5G');
+    expect(el.textContent).toContain('I answer questions about this network only');
+    expect(el.querySelector('.two')?.textContent).toContain('different job');
+  });
+
+  it('leads the visitor to a page', () => {
+    const { el, press, answer } = setup();
+    press('Ask Agent 5G');
+    press('Where do I see old alarms?');
+    answer('/api/agent/chat', { text: 'On the Alarms page.', steps: [], fix: null, page: { path: '/alarms', label: 'Open Alarms' }, ai: true });
+    expect(el.querySelector('a.go')?.getAttribute('href')).toBe('/alarms');
   });
 
   it('closes with Escape', () => {

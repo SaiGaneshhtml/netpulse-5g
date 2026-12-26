@@ -4,8 +4,9 @@ import { Observable, finalize } from 'rxjs';
 import { messageOf } from './auth.service';
 
 export interface Fix { id: string; label: string }
-interface Answer { text: string; steps: string[]; fix: Fix | null; ai: boolean }
-export interface Message { who: 'you' | 'agent'; text: string; steps?: string[]; fix?: Fix | null; ai?: boolean; error?: boolean }
+export interface Page { path: string; label: string }
+interface Answer { text: string; steps: string[]; fix: Fix | null; page?: Page | null; ai: boolean }
+export interface Message { who: 'you' | 'agent'; text: string; steps?: string[]; fix?: Fix | null; page?: Page | null; ai?: boolean; error?: boolean }
 export type Doing = '' | 'looking' | 'fixing' | 'breaking';
 
 /** The conversation with Agent 5G. It lives here so it is still there when you change the page. */

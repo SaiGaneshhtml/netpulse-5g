@@ -1,4 +1,5 @@
 import { Component, ElementRef, OnInit, computed, effect, inject, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AgentService } from '../core/agent.service';
 import { LiveService } from '../core/live.service';
 import { Mood, Robot } from './robot';
@@ -8,27 +9,30 @@ const DOING = { looking: 'Looking at the network', fixing: 'Fixing it, then chec
 /** Agent 5G on the demo network: a robot button on every page that opens a chat beside it. */
 @Component({
   selector: 'app-agent-chat',
-  imports: [Robot],
+  imports: [Robot, RouterLink],
   styleUrl: './agent-chat.css',
   template: `
     @if (agent.enabled()) {
       @if (!open()) {
         <button type="button" class="open" [class.alert]="alarms().length" (click)="show()" aria-haspopup="dialog" #opener>
           <app-robot [mood]="mood()" />
-          <span><strong>Ask Agent 5G</strong><small>{{ alarms().length ? 'Something broke. Ask me why' : 'AI helper for this network' }}</small></span>
+          <span><strong>Ask Agent 5G</strong><small>{{ alarms().length ? 'Something broke. Ask me why' : 'Your guide to this network' }}</small></span>
         </button>
       } @else {
         <section class="panel" role="dialog" aria-labelledby="agent-title" (keydown.escape)="hide()">
           <header class="head">
             <app-robot [mood]="mood()" />
-            <div><h2 id="agent-title">Agent 5G</h2><p>{{ line() }}</p></div>
+            <div><h2 id="agent-title">Agent 5G <span>Network guide</span></h2><p>{{ line() }}</p></div>
             <button type="button" class="btn btn-quiet close" (click)="hide()" aria-label="Close the chat">
               <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
             </button>
           </header>
 
           <div class="talk" role="log" aria-label="Conversation" tabindex="0" #talk>
-            <div class="msg agent"><p>Hi! I watch this demo network. Ask me what is wrong, and I look at the live numbers, find the cause and offer a fix. I change nothing without your yes.</p></div>
+            <div class="msg agent"><p>Hi! I am your guide to this 5G network. I answer questions about this network only.</p>
+              <ul><li>Ask how the sites are doing</li><li>Ask what is wrong, and I find the cause and offer a fix</li><li>Ask where to find something in NetPulse</li></ul>
+              <p>I change nothing without your yes.</p></div>
+            <aside class="two"><strong>There is also a full Agent 5G</strong><p>It does a different job: it watches real apps in Docker, reads their logs, and restarts what is broken after a yes. <a href="https://github.com/SaiGaneshhtml/agent-5g" target="_blank" rel="noopener">See the project and its demo video</a></p></aside>
             @for (m of agent.messages(); track $index; let last = $last) {
               <div class="msg" [class]="m.who" [class.error]="m.error">
                 <span class="sr-only">{{ m.who === 'you' ? 'You: ' : 'Agent 5G: ' }}</span>
@@ -36,6 +40,7 @@ const DOING = { looking: 'Looking at the network', fixing: 'Fixing it, then chec
                 @if (m.steps?.length) {
                   <details><summary>What I did</summary><ol>@for (s of m.steps; track s) { <li>{{ s }}</li> }<li>{{ m.ai ? 'Answered with Gemini, numbers checked by code' : 'Answered with simple rules, without AI' }}</li></ol></details>
                 }
+                @if (m.page; as page) { <a class="btn btn-secondary go" [routerLink]="page.path">{{ page.label }}</a> }
                 @if (last && m.fix; as fix) {
                   <div class="yes"><strong>{{ fix.label }}?</strong>
                     <button type="button" class="btn btn-primary" (click)="agent.fix(fix)">Yes, fix it</button><button type="button" class="btn btn-secondary" (click)="agent.dropFixes()">Not now</button></div>
@@ -57,7 +62,7 @@ const DOING = { looking: 'Looking at the network', fixing: 'Fixing it, then chec
               <input id="agent-question" class="input" maxlength="300" autocomplete="off" placeholder="Ask about this network" #question />
               <button type="submit" class="btn btn-primary" [disabled]="agent.doing()">Send</button>
             </form>
-            <p class="note">Demo network.{{ agent.ai() ? ' Questions go to Google Gemini, so write nothing private.' : '' }} The full agent watches real apps in Docker: <a href="https://github.com/SaiGaneshhtml/agent-5g" target="_blank" rel="noopener">see the code</a></p>
+            <p class="note">Demo network.{{ agent.ai() ? ' Questions go to Google Gemini, so write nothing private.' : '' }}</p>
           </footer>
         </section>
       }
@@ -86,7 +91,7 @@ export class AgentChat implements OnInit {
     const count = this.alarms().length;
     return DOING[this.agent.doing()] || (this.waiting() ? 'I need your yes' : count ? `${count} ${count === 1 ? 'problem' : 'problems'} right now` : 'All sites are healthy');
   });
-  protected readonly ideas = computed(() => (this.alarms().length ? ['What is wrong?', 'What does it change for users?'] : ['Is the network OK?', 'Which site is busiest?', 'How were you built?']));
+  protected readonly ideas = computed(() => (this.alarms().length ? ['What is wrong?', 'What does it change for users?'] : ['Is the network OK?', 'Which site is busiest?', 'Where do I see old alarms?', 'How were you built?']));
 
   constructor() {
     // Keep the newest message in view.

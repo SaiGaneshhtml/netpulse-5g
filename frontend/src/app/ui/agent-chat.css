@@ -13,6 +13,10 @@
 .msg { max-width: 88%; padding: 0.625rem 0.875rem; border-radius: 1rem; font-size: 0.9375rem; overflow-wrap: anywhere; animation: rise 260ms var(--ease) both; }
 .msg p { white-space: pre-line; }
 .agent { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 0.25rem; } .you { align-self: flex-end; background: var(--solid); color: var(--solid-ink); border-bottom-right-radius: 0.25rem; }
+.msg ul { margin: 0.375rem 0; padding-left: 1.125rem; list-style: disc; }
+.head h2 span { margin-left: 0.25rem; padding: 0.125rem 0.5rem; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: 0.75rem; font-weight: 600; vertical-align: middle; white-space: nowrap; }
+.two { padding: 0.625rem 0.875rem; border: 1px dashed var(--line); border-radius: 1rem; font-size: 0.8125rem; color: var(--ink-2); } .two strong { color: var(--ink); }
+.go { margin-top: 0.625rem; min-height: 2.5rem; padding: 0.25rem 1rem; font-size: 0.9375rem; }
 .agent.error { background: var(--crit-soft); }
 details { margin-top: 0.5rem; font-size: 0.8125rem; color: var(--ink-2); } summary { cursor: pointer; font-weight: 600; width: fit-content; } details li { margin: 0.25rem 0 0 0.25rem; }
 .yes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; } .yes strong { width: 100%; } .yes .btn { min-height: 2.5rem; padding: 0.25rem 1rem; font-size: 0.9375rem; }

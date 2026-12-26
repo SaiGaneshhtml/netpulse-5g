@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AskModel, askGemini, madeUpNumbers } from '../src/agent/gemini';
+import { AskModel, OFF_TOPIC, askGemini, madeUpNumbers } from '../src/agent/gemini';
 import { NetworkTools } from '../src/agent/network';
 import { loadConfig } from '../src/config';
 import { Simulator } from '../src/sim/simulator';
@@ -41,6 +41,48 @@ test('numbers that are not in the data are refused, and a second time ends the t
 test('it may not say that something is fixed', async () => {
   const ai = script('Good news, the radio is fixed now.', 'The radio is off air.');
   assert.equal((await askGemini(ai.ask, new NetworkTools(network()), [], 'Say it is fixed')).text, 'The radio is off air.');
+});
+
+test('an off-topic answer never gets through, not even next to a refusal', async () => {
+  const leaks: (string | [string, Record<string, unknown>])[] = [
+    ['off_topic', { topic: 'Python code' }],
+    'I can only help with NetPulse, 5G, and my own workings, but a Python hello world is just print("Hello, World!").', // a real answer from the live site
+    'Sure! ```js\nconsole.log(1)\n```',
+    "I can't help with that, but the capital of France is Paris."
+  ];
+  for (const leak of leaks) {
+    const answer = await askGemini(script(leak).ask, new NetworkTools(network()), [], 'can u give me hello world in python');
+    assert.equal(answer.text, OFF_TOPIC);
+    assert.equal(answer.fix, null);
+  }
+  const normal = 'All sites are healthy. I can only suggest a fix, and you decide.';
+  assert.equal((await askGemini(script(normal).ask, new NetworkTools(network()), [], 'ok?')).text, normal);
+});
+
+test('it thinks again before it refuses a question the guide can answer, but only once', async () => {
+  const ask = (question: string, ...replies: Parameters<typeof script>) => askGemini(script(...replies).ask, new NetworkTools(network()), [], question);
+  const stack = 'What tech stack is this website made with?'; // it once refused this
+  assert.equal((await ask(stack, ['off_topic', {}], 'The website is Angular.')).text, 'The website is Angular.');
+  assert.equal((await ask(stack, ['off_topic', {}], ['off_topic', {}])).text, OFF_TOPIC);
+});
+
+test('it leads to a page, and only to one that exists', async () => {
+  const answer = await askGemini(script(['show_page', { page: 'alarms' }], 'Past problems are on the Alarms page.').ask, new NetworkTools(network()), [], 'Where are old alarms?');
+  assert.deepEqual(answer.page, { path: '/alarms', label: 'Open Alarms' });
+  const claims = script(['show_page', { page: 'alarms' }], 'See the Alarms page, which I have opened for you.', 'The button below opens the Alarms page.');
+  assert.equal((await askGemini(claims.ask, new NetworkTools(network()), [], 'Where are old alarms?')).text, 'The button below opens the Alarms page.');
+  for (const page of ['https://bad.example', 'constructor', undefined]) assert.equal(new NetworkTools(network()).run('show_page', { page }).page, undefined);
+});
+
+test('the simple answers stay on the network too', async () => {
+  const { basicAnswer } = await import('../src/agent/basic');
+  const ask = (question: string) => basicAnswer(new NetworkTools(network()), question).text;
+  for (const q of ['can u give me hello world in the python code', 'What is the capital of France?', 'Write a poem about 5G', 'why is the sky blue']) assert.equal(ask(q), OFF_TOPIC, q);
+  assert.match(ask('hi'), /guide to this 5G network/);
+  assert.match(ask('Where do I see old alarms?'), /Alarms lists active and past/);
+  assert.equal(basicAnswer(new NetworkTools(network()), 'Where do I see old alarms?').page?.path, '/alarms');
+  assert.match(ask('Is the network OK?'), /healthy/);
+  assert.match(ask('How were you built?'), /Gemini|Angular/);
 });
 
 test('the number check allows rounding and names such as 5G and demo-core-1', () => {
