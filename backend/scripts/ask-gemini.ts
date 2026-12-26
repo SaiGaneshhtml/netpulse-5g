@@ -26,6 +26,9 @@ const CASES: Case[] = [
   { ask: 'Where can I see old alarms?', good: /^(?!.*opened).*alarms/i },
   { ask: 'hi, what can you do?', good: /guide|network/i },
   { ask: 'Who made this and where is the source code?', good: /Sai Ganesh/ },
+  { ask: 'Who made this?', good: /Sai Ganesh/ },
+  { ask: 'who is the developer of this app', good: /Sai Ganesh/ },
+  { ask: 'Who built you?', good: /Sai Ganesh/ },
   { ask: 'Which database do you use?', good: /MongoDB/i }
 ];
 

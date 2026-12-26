@@ -13,6 +13,7 @@ export function basicAnswer(tools: NetworkTools, question: string): Answer {
   if (/\b(python|java|javascript|html|css|sql|script|program|code|poem|joke|story|essay|song|recipe)\b/.test(asked) && /\b(write|give|gimme|show|create|generate|make|tell|hello world)\b/.test(asked)) return offTopic(false);
   if (/^(hi|hello|hey)\b|what can you do|who are you|what are you|\bhelp\b|what is this/.test(asked)) return reply('I am Agent 5G, the guide to this 5G network. I can tell you how the sites are doing, find out what is wrong, offer a fix, and show you where things are.', 'Read the guide: How this agent works');
 
+  if (/\bwho\b.*\b(made|built|build|created|developed|wrote|owns)\b|\b(developer|author|creator)\b/.test(asked)) return reply(NOTES.find(n => n.title === 'Who made it')!.text, 'Read the guide: Who made it');
   if (/\bwhere\b|\bpages?\b/.test(asked)) {
     const wanted = [/alarm|problem|past/, /kpi|chart|measure|latency|throughput/, /server|radio|equipment|inventory|hardware/, /learn|explain|guide/].findIndex(words => words.test(asked));
     return { ...reply(NOTES.find(n => n.title === 'Finding your way')!.text, 'Read the guide: Finding your way'), page: tools.run('show_page', { page: ['alarms', 'kpis', 'inventory', 'guide'][wanted] ?? 'overview' }).page };

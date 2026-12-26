@@ -46,4 +46,4 @@ They follow the same idea (look, find proof, suggest, wait for a yes, check twic
 
 ## Try the AI part
 
-`cd backend && GEMINI_API_KEY=... npx tsx scripts/ask-gemini.ts` asks 20 questions with real Gemini, also trick questions, off-topic ones and one in Hindi.
+`cd backend && GEMINI_API_KEY=... npx tsx scripts/ask-gemini.ts` asks 23 questions with real Gemini, also trick questions, off-topic ones and one in Hindi.

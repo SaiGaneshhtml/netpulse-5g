@@ -78,6 +78,7 @@ test('the simple answers stay on the network too', async () => {
   const { basicAnswer } = await import('../src/agent/basic');
   const ask = (question: string) => basicAnswer(new NetworkTools(network()), question).text;
   for (const q of ['can u give me hello world in the python code', 'What is the capital of France?', 'Write a poem about 5G', 'why is the sky blue']) assert.equal(ask(q), OFF_TOPIC, q);
+  for (const q of ['Who made this?', 'who built this app', 'Who is the developer?']) assert.match(ask(q), /Sai Ganesh/, q);
   assert.match(ask('hi'), /guide to this 5G network/);
   assert.match(ask('Where do I see old alarms?'), /Alarms lists active and past/);
   assert.equal(basicAnswer(new NetworkTools(network()), 'Where do I see old alarms?').page?.path, '/alarms');
