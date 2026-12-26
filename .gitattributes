@@ -1,0 +1,2 @@
+# Scripts run inside Linux containers, so they must keep Linux line endings, also when Git runs on Windows.
+*.sh text eol=lf

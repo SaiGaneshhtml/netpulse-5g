@@ -7,6 +7,8 @@
   <span class="chip">{{ dataLabel }}</span>
 </header>
 
+@if (auth.role() === 'admin') { <app-system-health /> }
+
 @if (hardware(); as h) {
   <ul class="summary">
     <li class="card enter" style="--i: 0"><span class="n"><app-count [value]="h.sites.length" /></span><span>Sites</span></li>

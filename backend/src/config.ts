@@ -1,3 +1,5 @@
+import { AgentOptions } from './system';
+
 export interface Config {
   production: boolean;
   jwtSecret: string;
@@ -14,7 +16,16 @@ export interface Config {
   frontendUrls: string[];
   /** How many proxies sit in front of the API (Render needs 1), so rate limits see the real visitor. */
   trustProxy: number;
+  /** Set when AGENT_URL is set: Agent 5G watches this NetPulse. */
+  agent: AgentOptions | null;
 }
+
+const EXAMPLES: Record<string, string> = {
+  FRONTEND_URL: 'https://your-app.netlify.app',
+  PROMETHEUS_URL: 'http://127.0.0.1:9091',
+  AGENT_URL: 'http://127.0.0.1:8500',
+  AGENT_LINK: 'http://localhost:8500'
+};
 
 /** Turns "https://app.example.com/" into "https://app.example.com", the form browsers send as Origin. */
 function toOrigin(value: string, name = 'FRONTEND_URL'): string {
@@ -23,7 +34,7 @@ function toOrigin(value: string, name = 'FRONTEND_URL'): string {
     if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('bad protocol');
     return url.origin;
   } catch {
-    throw new Error(`${name} has an invalid address: "${value}". Use a full address such as ${name === 'FRONTEND_URL' ? 'https://your-app.netlify.app' : 'http://127.0.0.1:9091'}`);
+    throw new Error(`${name} has an invalid address: "${value}". Use a full address such as ${EXAMPLES[name]}`);
   }
 }
 
@@ -52,6 +63,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const trustProxy = Number(env.TRUST_PROXY ?? 0);
   if (!Number.isInteger(trustProxy) || trustProxy < 0) throw new Error('TRUST_PROXY must be a whole number such as 0 or 1.');
 
+  const agent = env.AGENT_URL
+    ? { url: toOrigin(env.AGENT_URL, 'AGENT_URL'), link: toOrigin(env.AGENT_LINK || 'http://localhost:8500', 'AGENT_LINK'), app: 'NetPulse 5G' }
+    : null;
+
   return {
     production,
     jwtSecret: required('JWT_SECRET', 32),
@@ -64,6 +79,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     port: Number(env.PORT ?? 3000),
     host: env.HOST ?? '127.0.0.1',
     frontendUrls,
-    trustProxy
+    trustProxy,
+    agent
   };
 }

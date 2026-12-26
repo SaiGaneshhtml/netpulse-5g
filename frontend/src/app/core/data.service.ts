@@ -1,12 +1,19 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Alarm, Radio, Server, Site } from './models';
+import { Alarm, Radio, Server, Site, Status } from './models';
 import { apiUrl } from './api-url';
 import { AuthService } from './auth.service';
 
 export type FaultType = 'server_overheat' | 'radio_down' | 'high_load';
 export interface Fault { id: string; type: FaultType; target: string; source: 'auto' | 'admin'; startedAt: number; endsAt: number | null }
+export interface SystemHealth {
+  enabled: boolean;
+  problem: string | null;
+  checkedAt: string | null;
+  parts: { name: string; state: Status; detail: string }[];
+  link: string | null;
+}
 export interface Hardware { sites: (Site)[]; servers: Server[]; radios: Radio[] }
 
 @Injectable({ providedIn: 'root' })
@@ -16,6 +23,8 @@ export class DataService {
 
   alarms(state: 'active' | 'history'): Observable<Alarm[]> { return this.http.get<Alarm[]>('/api/alarms', { params: { state } }); }
   hardware(): Observable<Hardware> { return this.http.get<Hardware>('/api/hardware'); }
+  /** Admins only. How NetPulse's own containers are, as seen by Agent 5G. */
+  system(): Observable<SystemHealth> { return this.http.get<SystemHealth>('/api/system'); }
   faults(): Observable<Fault[]> { return this.http.get<Fault[]>('/api/faults'); }
   acknowledge(id: string): Observable<Alarm> { return this.http.post<Alarm>(`/api/alarms/${id}/acknowledge`, {}); }
   trigger(type: FaultType, target: string): Observable<Fault> { return this.http.post<Fault>('/api/faults', { type, target }); }

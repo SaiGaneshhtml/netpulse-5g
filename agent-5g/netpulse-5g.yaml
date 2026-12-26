@@ -1,0 +1,16 @@
+# Copy this file into the "apps" folder of Agent 5G. It tells the agent what to watch.
+name: NetPulse 5G
+project: netpulse-5g
+
+services:
+  - name: mongo
+    label: Database
+
+  - name: backend
+    label: Backend
+    needs: [mongo]
+
+  - name: web
+    label: Website
+    url: http://localhost:8080
+    needs: [backend]

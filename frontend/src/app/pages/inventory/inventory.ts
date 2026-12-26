@@ -14,12 +14,13 @@ import { Donut } from '../../ui/charts/donut';
 import { Count } from '../../ui/count';
 import { MapNode, SiteMap } from '../../ui/site-map';
 import { StatusLabel } from '../../ui/status-label';
+import { SystemHealthPanel } from '../../ui/system-health';
 
 const worst = (list: Status[]): Status => (list.includes('critical') ? 'critical' : list.includes('warning') ? 'warning' : 'healthy');
 
 @Component({
   selector: 'app-inventory',
-  imports: [DatePipe, DecimalPipe, Bars, ChartCard, Count, Donut, SiteMap, StatusLabel],
+  imports: [DatePipe, DecimalPipe, Bars, ChartCard, Count, Donut, SiteMap, StatusLabel, SystemHealthPanel],
   styleUrl: './inventory.css',
   templateUrl: './inventory.html'
 })

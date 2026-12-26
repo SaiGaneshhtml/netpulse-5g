@@ -25,7 +25,7 @@ async function main() {
     source = demo;
   }
 
-  const server = createApp({ jwtSecret: config.jwtSecret, users, source, frontendUrls: config.frontendUrls, trustProxy: config.trustProxy }).listen(
+  const server = createApp({ jwtSecret: config.jwtSecret, users, source, frontendUrls: config.frontendUrls, trustProxy: config.trustProxy, agent: config.agent }).listen(
     config.port,
     config.host,
     () => console.log(`API listening on http://${config.host}:${config.port} (${config.production ? 'production' : 'development'})`)

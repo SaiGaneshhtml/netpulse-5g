@@ -116,7 +116,8 @@ describe('Inventory', () => {
   };
 
   it('shows a map, server meters and a radio, and flags what needs attention', async () => {
-    configure('guest', { hardware: () => of(hardware) });
+    const system = vi.fn(() => of({ enabled: false }));
+    configure('guest', { hardware: () => of(hardware), system });
     const f = TestBed.createComponent(Inventory);
     f.detectChanges();
     await f.whenStable();
@@ -128,14 +129,18 @@ describe('Inventory', () => {
     expect(el.textContent).toContain('Off air');
     expect(el.textContent).toContain('88 °C');
     expect(el.textContent).not.toContain('Reboot');
+    expect(system).not.toHaveBeenCalled(); // System health is for admins
   });
 
-  it('shows server actions to admins only', async () => {
-    configure('admin', { hardware: () => of(hardware) });
+  it('shows server actions and System health to admins only', async () => {
+    const parts = [{ name: 'Database', state: 'healthy', detail: 'Working' }];
+    configure('admin', { hardware: () => of(hardware), system: () => of({ enabled: true, problem: null, checkedAt: null, link: null, parts }) });
     const f = TestBed.createComponent(Inventory);
     f.detectChanges();
     await f.whenStable();
+    await new Promise(r => setTimeout(r, 50));
     f.detectChanges();
     expect((f.nativeElement as HTMLElement).textContent).toContain('Reboot');
+    expect((f.nativeElement as HTMLElement).textContent).toContain('System health');
   });
 });

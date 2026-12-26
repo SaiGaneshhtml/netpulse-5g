@@ -32,6 +32,10 @@ services:
       FRONTEND_URL: http://localhost:${WEB_PORT:-8080}
       # nginx sits in front, so rate limits need to read the visitor's address from it.
       TRUST_PROXY: "1"
+      # Set this in .env when Agent 5G watches NetPulse, see docs/AGENT5G.md. Empty means off.
+      AGENT_URL: ${AGENT_URL:-}
+      AGENT_LINK: ${AGENT_LINK:-}
+    extra_hosts: ["host.docker.internal:host-gateway"] # to reach Agent 5G on this computer
 
   web:
     build: ./frontend

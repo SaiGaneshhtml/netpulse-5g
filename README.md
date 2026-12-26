@@ -18,6 +18,7 @@ The live demo runs on a **simulator** (5 sites, 6 servers, 5 radio units, 13 KPI
 - **KPIs:** 13 common 5G measures. Pick one for a big chart with warning and critical limits, then compare the five sites line by line. Switch site and time range (15 min, 1 h, 6 h).
 - **Alarms:** active and history, with charts of when, why and where they happened. Admins acknowledge alarms and start demo faults.
 - **Inventory:** equipment health, server load and temperature charts, and a street map of the sites.
+- **System health (optional):** admins see whether NetPulse's own website, backend and database work, watched by [Agent 5G](https://github.com/SaiGaneshhtml/agent-5g), my AI agent that explains and fixes broken containers. [Set it up](docs/AGENT5G.md).
 - **Demo faults:** one fault (server overheats, radio goes down, high load) changes KPIs, hardware and alarms together, so you can watch cause and effect.
 - **New visitors:** a welcome tour, a Help button and a Guide page that explains every KPI in plain words.
 
@@ -114,6 +115,7 @@ Point at a chart, or use the arrow keys on a line chart, to read exact values. T
 | Start and clear demo faults | | | yes |
 | Acknowledge alarms | | | yes |
 | Reboot or put a server in maintenance | | | yes |
+| See the health of NetPulse's own containers | | | yes |
 
 Guests need no sign-up ("View demo"). The admin is created from `ADMIN_USERNAME` and `ADMIN_PASSWORD`, which you set. There is no default password.
 
@@ -145,7 +147,7 @@ All paths start with `/api`. Send `Authorization: Bearer <token>` except to sign
 | `POST /auth/guest`, `/auth/signup`, `/auth/login` | anyone, rate limited |
 | `GET /overview`, `/kpis/catalog`, `/kpis/history?site=all&minutes=60`, `/alarms?state=history`, `/hardware`, `/stream` | guest, user, admin |
 | `GET`, `PUT /me/preferences`, `GET /export/kpis.csv`, `/export/alarms.csv` | user, admin |
-| `POST /faults`, `DELETE /faults/:id`, `POST /alarms/:id/acknowledge`, `POST /hardware/servers/:id/actions` | admin |
+| `POST /faults`, `DELETE /faults/:id`, `POST /alarms/:id/acknowledge`, `POST /hardware/servers/:id/actions`, `GET /system` | admin |
 
 ## Settings
 
@@ -154,8 +156,8 @@ Every variable has an example file: [`.env.example`](.env.example) (Docker Compo
 ## Tests
 
 ```bash
-cd backend && npm test                     # 32 tests: auth and roles, faults to KPIs, hardware and alarms, CSV export, security, Open5GS data
-cd frontend && npm test -- --watch=false   # 93 tests: services, guards, live updates and fallback, charts, pages
+cd backend && npm test                     # 37 tests: auth and roles, faults to KPIs, hardware and alarms, CSV export, security, Open5GS data, Agent 5G
+cd frontend && npm test -- --watch=false   # 107 tests: services, guards, live updates and fallback, charts, pages
 ```
 
 GitHub Actions runs both on every push, builds the website, and starts the whole Docker Compose stack to check it answers ([ci.yml](.github/workflows/ci.yml)).
@@ -179,6 +181,7 @@ Website on Netlify, API on Render, database on MongoDB Atlas: follow [DEPLOY.md]
 | 2026-12-21 | Deploy prep: production mode, helmet, CORS limited to the website address, rate limits, `/api/health`, `netlify.toml`, `render.yaml`, `DEPLOY.md`, API address from the environment, live-update fallback to polling |
 | 2026-12-24 | Redesign: a sky that shows the network's health, charts on every data page, sun, moon and day or night colours that follow the visitor's clock |
 | 2026-12-25 | Step 5: Prometheus data source for Open5GS, alarms from real states, setup guide. Tested against a stand-in Prometheus, not yet on a running core |
+| 2026-12-26 | Agent 5G watches NetPulse: System health for admins, settings file and guide. It found a real bug on its first run: on Windows the website container could not start because of line endings. Fixed |
 
 ## Roadmap
 

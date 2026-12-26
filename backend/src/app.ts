@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { authRoutes } from './auth';
 import { networkRoutes } from './routes/network';
 import { NetworkSource } from './sim/types';
+import { AgentOptions, systemRoutes } from './system';
 import { UserStore } from './users';
 
 export interface AppOptions {
@@ -14,6 +15,8 @@ export interface AppOptions {
   frontendUrls?: string[];
   /** How many proxies are in front of the API. */
   trustProxy?: number;
+  /** Agent 5G, when it watches this NetPulse. */
+  agent?: AgentOptions | null;
 }
 
 export function createApp(options: AppOptions) {
@@ -41,6 +44,7 @@ export function createApp(options: AppOptions) {
   });
   app.use('/api', authRoutes(options.users, options.jwtSecret, () => options.source.sites().map(s => s.id)));
   app.use('/api', networkRoutes(options.source, options.jwtSecret));
+  app.use('/api', systemRoutes(options.agent, options.jwtSecret));
   app.use('/api', (_req, res) => res.status(404).json({ message: 'Not found.' }));
   app.use((error: Error & { status?: number }, _req: Request, res: Response, _next: NextFunction) => {
     const status = error.status ?? 500;
