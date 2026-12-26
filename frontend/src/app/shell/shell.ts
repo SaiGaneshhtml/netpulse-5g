@@ -4,13 +4,15 @@ import { AuthService } from '../core/auth.service';
 import { LIVE } from '../core/sites';
 import { LiveService } from '../core/live.service';
 import { TourService } from '../core/tour.service';
+import { AgentService } from '../core/agent.service';
+import { AgentChat } from '../ui/agent-chat';
 import { Footer } from '../ui/footer';
 import { Tour } from '../ui/tour';
 import { Brand } from '../ui/brand';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, Brand, Footer, Tour],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, AgentChat, Brand, Footer, Tour],
   styleUrl: './shell.css',
   template: `
     <header class="top">
@@ -51,8 +53,11 @@ import { Brand } from '../ui/brand';
       </div>
     }
 
-    <main class="page content"><router-outlet /></main>
-    <app-footer />
+    <div [class.beside]="agent.open()">
+      <main class="page content"><router-outlet /></main>
+      <app-footer />
+    </div>
+    <app-agent-chat />
     <app-tour />
   `
 })
@@ -61,6 +66,7 @@ export class Shell implements OnInit, OnDestroy {
   protected readonly auth = inject(AuthService);
   protected readonly live = inject(LiveService);
   protected readonly tour = inject(TourService);
+  protected readonly agent = inject(AgentService);
   protected readonly items = [
     { name: 'Overview', path: '/overview' },
     { name: 'KPIs', path: '/kpis' },
@@ -80,6 +86,7 @@ export class Shell implements OnInit, OnDestroy {
   }
 
   protected leave(): void {
+    this.agent.clear();
     this.live.stop();
     this.auth.logout('signed-out', this.auth.isGuest() ? '/' : '/login');
   }

@@ -1,3 +1,4 @@
+import { geminiModel } from './agent/gemini';
 import { createApp } from './app';
 import { ensureAdmin } from './auth';
 import { loadConfig } from './config';
@@ -25,7 +26,8 @@ async function main() {
     source = demo;
   }
 
-  const server = createApp({ jwtSecret: config.jwtSecret, users, source, frontendUrls: config.frontendUrls, trustProxy: config.trustProxy, agent: config.agent }).listen(
+  const chat = config.gemini && { ask: geminiModel(config.gemini.apiKey, config.gemini.models), perDay: config.gemini.perDay };
+  const server = createApp({ jwtSecret: config.jwtSecret, users, source, frontendUrls: config.frontendUrls, trustProxy: config.trustProxy, agent: config.agent, chat }).listen(
     config.port,
     config.host,
     () => console.log(`API listening on http://${config.host}:${config.port} (${config.production ? 'production' : 'development'})`)

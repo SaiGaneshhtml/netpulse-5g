@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express, { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
+import { ChatOptions, agentRoutes } from './agent/routes';
 import { authRoutes } from './auth';
 import { networkRoutes } from './routes/network';
 import { NetworkSource } from './sim/types';
@@ -17,6 +18,8 @@ export interface AppOptions {
   trustProxy?: number;
   /** Agent 5G, when it watches this NetPulse. */
   agent?: AgentOptions | null;
+  /** The AI behind the chat. Without it, the chat answers with simple rules. */
+  chat?: ChatOptions | null;
 }
 
 export function createApp(options: AppOptions) {
@@ -44,6 +47,7 @@ export function createApp(options: AppOptions) {
   });
   app.use('/api', authRoutes(options.users, options.jwtSecret, () => options.source.sites().map(s => s.id)));
   app.use('/api', networkRoutes(options.source, options.jwtSecret));
+  app.use('/api', agentRoutes(options.source, options.jwtSecret, options.chat));
   app.use('/api', systemRoutes(options.agent, options.jwtSecret));
   app.use('/api', (_req, res) => res.status(404).json({ message: 'Not found.' }));
   app.use((error: Error & { status?: number }, _req: Request, res: Response, _next: NextFunction) => {

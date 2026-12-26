@@ -49,6 +49,8 @@ The order matters a little, because each side needs the other's address: **Atlas
 
 `JWT_SECRET` is made by Render for you. You do not need to set it.
 
+**Optional, the AI in the Agent 5G chat:** in Render open your service, **Environment**, **Add Environment Variable**, key `GEMINI_API_KEY`, value: a free key from <https://aistudio.google.com/apikey>. Make a separate key for the live site, so you can delete it without touching anything else. Never put it in Git or in Netlify. Without a key the chat still works, with simple rules.
+
 ## 3. Netlify (the website)
 
 1. Go to <https://app.netlify.com> and sign in with GitHub.

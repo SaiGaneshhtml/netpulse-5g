@@ -6,7 +6,7 @@ import { apiUrl } from './api-url';
 import { AuthService } from './auth.service';
 
 export type FaultType = 'server_overheat' | 'radio_down' | 'high_load';
-export interface Fault { id: string; type: FaultType; target: string; source: 'auto' | 'admin'; startedAt: number; endsAt: number | null }
+export interface Fault { id: string; type: FaultType; target: string; source: 'auto' | 'admin' | 'visitor'; startedAt: number; endsAt: number | null }
 export interface SystemHealth {
   enabled: boolean;
   problem: string | null;

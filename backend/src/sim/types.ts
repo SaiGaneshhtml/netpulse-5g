@@ -35,7 +35,7 @@ export interface Fault {
   id: string;
   type: FaultType;
   target: string;
-  source: 'auto' | 'admin';
+  source: 'auto' | 'admin' | 'visitor';
   startedAt: number;
   endsAt: number | null;
 }
@@ -71,7 +71,8 @@ export interface NetworkSource {
   alarms(): Alarm[];
   faults(): Fault[];
   acknowledge(alarmId: string, username: string): Alarm | null;
-  trigger(type: FaultType, target: string): Fault;
+  /** Starts a demo fault. Without options it is the admin's and stays until somebody clears it. */
+  trigger(type: FaultType, target: string, options?: { source: Fault['source']; endsAfter: number }): Fault;
   clear(faultId: string): boolean;
   serverAction(serverId: string, action: ServerAction): Server | null;
   onUpdate(listener: () => void): () => void;

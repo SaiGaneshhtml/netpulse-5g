@@ -35,6 +35,10 @@ services:
       # Set this in .env when Agent 5G watches NetPulse, see docs/AGENT5G.md. Empty means off.
       AGENT_URL: ${AGENT_URL:-}
       AGENT_LINK: ${AGENT_LINK:-}
+      # The AI behind the chat. Without a key it answers with simple rules.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODELS: ${GEMINI_MODELS:-}
+      AGENT_AI_PER_DAY: ${AGENT_AI_PER_DAY:-}
     extra_hosts: ["host.docker.internal:host-gateway"] # to reach Agent 5G on this computer
 
   web:

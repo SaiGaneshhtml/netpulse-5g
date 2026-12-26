@@ -18,6 +18,8 @@ export interface Config {
   trustProxy: number;
   /** Set when AGENT_URL is set: Agent 5G watches this NetPulse. */
   agent: AgentOptions | null;
+  /** Set when GEMINI_API_KEY is set: the chat uses AI. */
+  gemini: { apiKey: string; models: string[]; perDay: number } | null;
 }
 
 const EXAMPLES: Record<string, string> = {
@@ -67,6 +69,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     ? { url: toOrigin(env.AGENT_URL, 'AGENT_URL'), link: toOrigin(env.AGENT_LINK || 'http://localhost:8500', 'AGENT_LINK'), app: 'NetPulse 5G' }
     : null;
 
+  const perDay = Number(env.AGENT_AI_PER_DAY || 200);
+  if (!Number.isInteger(perDay) || perDay < 0) throw new Error('AGENT_AI_PER_DAY must be a whole number such as 200.');
+  const gemini = env.GEMINI_API_KEY ? { apiKey: env.GEMINI_API_KEY.trim(), models: (env.GEMINI_MODELS || 'gemini-3.5-flash-lite,gemini-3.8-flash').split(',').map(m => m.trim()).filter(Boolean), perDay } : null;
+
   return {
     production,
     jwtSecret: required('JWT_SECRET', 32),
@@ -80,6 +86,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     host: env.HOST ?? '127.0.0.1',
     frontendUrls,
     trustProxy,
-    agent
+    agent,
+    gemini
   };
 }

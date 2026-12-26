@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { AgentService } from '../core/agent.service';
 import { AuthService } from '../core/auth.service';
 import { LiveService } from '../core/live.service';
 import { Role } from '../core/models';
@@ -9,13 +10,14 @@ import { Shell } from './shell';
 function setup(role: Role) {
   const live = { state: signal('live'), transport: signal('stream'), data: signal(null), start: vi.fn(), stop: vi.fn() };
   const auth = { user: signal({ username: 'sam', role }), role: signal(role), isGuest: signal(role === 'guest'), logout: vi.fn() };
+  const agent = { open: signal(false), enabled: signal(false), messages: signal([]), doing: signal(''), load: vi.fn(), clear: vi.fn() };
   TestBed.configureTestingModule({
     imports: [Shell],
-    providers: [provideRouter([]), { provide: AuthService, useValue: auth }, { provide: LiveService, useValue: live }]
+    providers: [provideRouter([]), { provide: AuthService, useValue: auth }, { provide: LiveService, useValue: live }, { provide: AgentService, useValue: agent }]
   });
   const fixture = TestBed.createComponent(Shell);
   fixture.detectChanges();
-  return { el: fixture.nativeElement as HTMLElement, live, auth, fixture };
+  return { el: fixture.nativeElement as HTMLElement, live, auth, agent, fixture };
 }
 
 describe('Shell', () => {
@@ -70,6 +72,7 @@ describe('Shell', () => {
     const guest = setup('guest');
     guest.el.querySelector<HTMLButtonElement>('.who button:last-child')!.click();
     expect(guest.auth.logout).toHaveBeenCalledWith('signed-out', '/');
+    expect(guest.agent.clear).toHaveBeenCalled(); // the next person must not read this chat
     TestBed.resetTestingModule();
     const user = setup('user');
     user.el.querySelector<HTMLButtonElement>('.who button:last-child')!.click();

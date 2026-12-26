@@ -36,7 +36,7 @@ export function requireAuth(secret: string, ...roles: Role[]) {
 }
 
 /** Allows each IP a limited number of requests per minute. */
-function limit(max: number) {
+export function limit(max: number) {
   const hits = new Map<string, { count: number; until: number }>();
   return (req: Request, res: Response, next: NextFunction) => {
     const now = Date.now();

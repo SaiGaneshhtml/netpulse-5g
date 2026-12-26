@@ -220,11 +220,11 @@ export class Simulator implements NetworkSource {
     return { ...alarm };
   }
 
-  trigger(type: FaultType, target: string): Fault {
+  trigger(type: FaultType, target: string, options?: { source: Fault['source']; endsAfter: number }): Fault {
     if (!(type in EFFECTS)) throw new InvalidFault('Unknown fault type.');
     if (!this.targets(type).includes(target)) throw new InvalidFault('That target does not exist for this fault.');
     if (this.has(type, target)) throw new InvalidFault('That fault is already active.');
-    const fault = this.add(type, target, 'admin', null);
+    const fault = this.add(type, target, options?.source ?? 'admin', options ? this.time + options.endsAfter : null);
     this.measure();
     this.notify();
     return { ...fault };

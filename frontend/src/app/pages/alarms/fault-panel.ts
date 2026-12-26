@@ -27,7 +27,7 @@ const TYPES: { id: FaultType; name: string; hint: string; kind: 'server' | 'radi
     <section class="card panel" aria-labelledby="fault-title">
       <div>
         <h2 id="fault-title">Demo fault simulator</h2>
-        <p class="muted small">Admin only. Start a fault and watch the KPIs, alarms and hardware change together. Faults you start stay until you clear them.</p>
+        <p class="muted small">Admin only. Start a fault and watch the KPIs, alarms and hardware change together. Faults you start stay until somebody clears them here or through Agent 5G.</p>
       </div>
       <div class="types" role="group" aria-label="Fault type">
         @for (t of types; track t.id) {
@@ -46,7 +46,7 @@ const TYPES: { id: FaultType; name: string; hint: string; kind: 'server' | 'radi
       @if (faults().length) {
         <ul class="active" aria-label="Active faults">
           @for (f of faults(); track f.id) {
-            <li><span>{{ label(f.type) }} on {{ name(f.target) }} <span class="muted small">({{ f.source === 'admin' ? 'started by you' : 'automatic' }})</span></span>
+            <li><span>{{ label(f.type) }} on {{ name(f.target) }} <span class="muted small">({{ f.source === 'admin' ? 'started by an admin' : f.source === 'visitor' ? 'started by a visitor' : 'automatic' }})</span></span>
               <button type="button" class="btn btn-secondary" (click)="clear(f)">Clear</button></li>
           }
         </ul>

@@ -23,6 +23,8 @@
 .banner .btn-secondary:hover { background: var(--surface); }
 
 .content { padding-block: 1.25rem 3rem; }
+app-footer { display: block; padding-bottom: 4.5rem; } /* room for the Agent 5G button */
+@media (min-width: 88rem) { .beside { padding-right: 26rem; } } /* room for the open chat */
 
 @media (max-width: 66rem) {
   .row { flex-wrap: wrap; padding-block: 0.375rem; }
